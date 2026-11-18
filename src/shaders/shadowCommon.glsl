@@ -26,7 +26,7 @@ float lightVisibility(vec3 worldPos, out bool inside) {
             if (abs(x) > r || abs(y) > r) continue;
             float occ = texture(uLightDepth, coord.xy + vec2(float(x), float(y)) * uLightTexel).r;
             // Shadowed if behind the occluder; with uShadowMaxDist > 0, only within that distance
-            // behind it (a cheap stand-in for receiver-to-receiver occlusion, see README issue A).
+            // behind it (a cheap stand-in for receiver-to-receiver occlusion, see docs/dev-notes.md, issue A).
             float behind = coord.z - occ;
             bool shadowed = ref > occ && (uShadowMaxDist <= 0.0 || behind < uShadowMaxDist);
             lit += shadowed ? 0.0 : 1.0;

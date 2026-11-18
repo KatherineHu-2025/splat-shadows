@@ -387,7 +387,7 @@ window.__capture = {
     grab: () => new Promise((resolve) => grabRequests.push(resolve))
 };
 // Frame time: median of CPU-side frame deltas. NOTE: this is capped by vsync, so it will not
-// separate the methods yet. Replace with GPU timer queries (see README).
+// separate the methods yet. Replace with GPU timer queries (see docs/dev-notes.md).
 const frameTimes = [];
 const statsEl = document.getElementById('stats');
 let statsTimer = 0;
