@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Splat Shadows</title>
+    <style>
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #111; font: 13px/1.4 system-ui, sans-serif; color: #eee; }
+        canvas { width: 100%; height: 100%; display: block; }
+        #ui {
+            position: absolute; top: 12px; left: 12px; width: 260px;
+            background: rgba(20, 20, 20, 0.85); padding: 10px 12px; border-radius: 8px;
+        }
+        #ui h1 { font-size: 14px; margin: 0 0 8px; }
+        #ui label { display: block; margin: 6px 0 2px; }
+        #ui input[type=range] { width: 100%; }
+        #ui .modes { display: flex; flex-wrap: wrap; gap: 4px; }
+        #ui .modes button { flex: 1 1 45%; padding: 4px; border: 1px solid #555; background: #2a2a2a; color: #eee; border-radius: 4px; cursor: pointer; }
+        #ui .modes button.active { background: #3b6fd8; border-color: #3b6fd8; }
+        #stats { margin-top: 8px; font-family: ui-monospace, monospace; font-size: 12px; color: #aaa; }
+        #ui { max-height: calc(100% - 24px); overflow-y: auto; box-sizing: border-box; }
+        #ui .section { margin: 8px 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #888; }
+        #ui .modes button.active { background: #3b6fd8; border-color: #3b6fd8; }
+        .note { margin-top: 4px; font-size: 12px; color: #aaa; }
+    </style>
+</head>
+<body>
+    <canvas id="app"></canvas>
+    <div id="ui">
+        <h1>Splat shadow receiving</h1>
+        <div class="section">Scenario</div>
+        <div class="modes" id="presets"></div>
+        <div id="presetNote" class="note"></div>
+        <div class="section">Method</div>
+        <div class="modes" id="modes"></div>
+        <div id="legend" class="note"></div>
+        <label>Light azimuth <span id="azv"></span></label>
+        <input id="az" type="range" min="0" max="360" value="30">
+        <label>Light elevation <span id="elv"></span></label>
+        <input id="el" type="range" min="15" max="85" value="55">
+        <label>Shadow intensity <span id="intv"></span></label>
+        <input id="int" type="range" min="0" max="1" step="0.01" value="0.6">
+        <label>Depth bias (m) <span id="biasv"></span></label>
+        <input id="bias" type="range" min="0" max="0.3" step="0.005" value="0.08">
+        <label>Max shadow distance (m, 0 = off) <span id="maxdv"></span></label>
+        <input id="maxd" type="range" min="0" max="2" step="0.05" value="0">
+        <label>Catcher plane height <span id="gyv"></span></label>
+        <input id="gy" type="range" min="-0.5" max="0.5" step="0.005" value="0">
+        <label>Shadow filtering (ours)
+            <select id="pcf"><option value="0">hard (1 tap)</option><option value="1" selected>PCF 3x3</option><option value="2">PCF 5x5</option></select>
+        </label>
+        <label>Per-Gaussian samples
+            <select id="samples"><option value="1">1 (center)</option><option value="5">5</option><option value="9">9</option></select>
+        </label>
+        <label>Stencil weights
+            <select id="stencil"><option value="0" selected>ring (equal, radius = spread)</option><option value="1">Gauss-Hermite (±√3σ)</option></select>
+        </label>
+        <label>Sample spread <span id="sigv"></span></label>
+        <input id="sig" type="range" min="0.25" max="2" step="0.25" value="1">
+        <label><input id="vis" type="checkbox"> Visibility view (for error measurement)</label>
+        <label><input id="anim" type="checkbox"> Animate casters</label>
+        <button id="save" style="margin-top:6px;width:100%">Save frame as PNG</button>
+        <div id="stats"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html>
