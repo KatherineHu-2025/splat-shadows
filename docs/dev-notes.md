@@ -24,7 +24,7 @@ node scripts/metrics.mjs                # -> docs/approx/metrics.md (+ metrics.j
 node scripts/timing.mjs                 # GPU timing of every method, ~3 min -> docs/timing/timing.md
 ```
 
-`timing.mjs` reads GPU frame times from `EXT_disjoint_timer_query_webgl2` through the engine's profiler (`window.__capture.gpuTimes(n)`). Checked on Nov 26: Chrome exposes it on the M2 Pro (ANGLE Metal), headless and headed, and the measured time scales with shader work. Two caveats. The release engine on WebGL times only the **whole frame**, not single passes, so a method's cost is its frame time minus the `none` frame's. And the GPU clock ramps up (the same draw went from 7.1 to 3.4 ms on repeat), so the script warms up after every change and interleaves the methods over rounds. The `--disable-gpu-vsync` flags don't lift Chrome's 60 fps rAF cap, so CPU frame time is no fallback. The demo's stats line now shows the median GPU frame time too.
+`timing.mjs` reads GPU frame times from `EXT_disjoint_timer_query_webgl2` through the engine's profiler (`window.__capture.gpuTimes(n)`). Checked on Nov 26: Chrome exposes it on the M2 Pro (ANGLE Metal), headless and headed, and the measured time scales with shader work. Caveats. The release engine on WebGL times only the **whole frame**, not single passes. The GPU clock ramps up (the same draw went from 7.1 to 3.4 ms on repeat), so the script warms up after every change and interleaves the methods over rounds. And **a frame over the 16.7 ms budget also counts the wait for the previous frame**, so `timing.mjs` uses the split timer (`window.__capture.splitTimes`) instead of the whole-frame one; see "GPU timing" below for why. The `--disable-gpu-vsync` flags don't lift Chrome's 60 fps rAF cap, so CPU frame time is no fallback. The demo's stats line now shows the median GPU frame time too.
 
 `capture.mjs` starts Vite, drives your installed Chrome through `puppeteer-core` (set `CHROME_PATH` if Chrome isn't in /Applications), and applies each setting through `window.__capture`. It writes `docs/approx/<preset>/<sweep>__<setting>__<view>.png` plus `manifest.json`. The PNGs are git-ignored (rerun the capture to regenerate them); the numbers (`metrics.md`, `metrics.json`, `manifest.json`) stay tracked, and figures the write-ups use are copied into `docs/figures/`. `metrics.mjs` has no dependencies (its PNG decoder is built in). A visibility-view pixel holds the shadow factor directly (v = byte/255). The splat path decodes gamma, tone-maps linearly and re-encodes, which cancels out, and the catcher multiplies the framebuffer. Casters are masked using the `none` frame of the same preset.
 
@@ -202,33 +202,36 @@ Results vs the proxy truth, **total error ‰** (MAE in brackets):
 - **Per-pixel + fix is the best method on average** (3.45 ‰ vs the catcher's 4.23 ‰) and the only one without a failing scene: the catcher is 2–7× better on the floors, where its plane is the true surface, but 4× worse on the table.
 - **Tolerance:** per-pixel needs ≥ 0.2 m on the table. Below that, part of the tabletop shadow is dropped (false lit 22% at 0.02–0.1 vs 16.7% at 0.2), because the light-side and camera-side estimates of the same tabletop disagree by up to ~10 cm. The leak distance here (~0.8 m along the light) is far larger, so 0.2–0.4 m separates them easily. A thin shelf over a floor would be harder.
 - **The blending methods** (per-Gaussian, per-fragment) gain less: they also shade sub-surface Gaussians, which a tight tolerance un-shadows, so their shadow loses mass (per-Gaussian k1 on open floor: mass 0.91 → 0.76 at tol 0.1). By MAE the fix even looked harmful for them; by total error it helps slightly or is neutral. That was the metric artifact that prompted err ‰.
-- **Cost** (GPU ms over `none`, median with p10 in brackets, same run): the light pass first rendered the whole splat from the light, walls and roof included: per-Gaussian k1 + fix was +30.3 / +32.8 / +29.5 ms (open floor / table / bike) vs +0.5 / +0.3 / +2.8 without. The first-surface pass now drops, in the vertex shader, every Gaussian the cull test proves can't reach a caster's texels behind the caster (alpha → 0, which the engine discards before rasterization). Images are unchanged (84 frames, largest change in err 0.004 ‰). Per-Gaussian k1 + fix is then **+3.8 (+3.4)** on open floor and +15.8 (+3.1, bimodal) on the table; on the bike the ball covers the whole bike, so nothing is culled (+28). **Unexplained:** per-pixel + fix is +25.7 (+24.5) on open floor, ~18 ms more than per-pixel alone (+7.4), although the same light pass adds only ~3–4 ms to per-Gaussian; and per-fragment (b) measured +20 ms here vs +5.6 in an earlier run, with a bimodal spread (p10 14.7, median 28.7). Possibly three splat cameras sorting/rendering at once, or stalls caught by the frame timer. Until that is understood, treat those two numbers as unreliable and quote p10 next to medians.
+- **Cost** (split timer, see "GPU timing"): the light pass first rendered the whole splat from the light, walls and roof included (per-Gaussian k1 + fix was ~+30 ms on every scene, an inflated whole-frame number). It now drops, in the vertex shader, every Gaussian the cull test proves can't reach a caster's texels behind the caster (alpha → 0, which the engine discards before rasterization); images are unchanged (84 frames, largest change in err 0.004 ‰). The fix then adds **~2.3 ms** to per-pixel on the apartment (+6.4 → +8.8 open floor, +10.1 → +12.3 table) and ~7 ms on the bike, where the ball covers everything and nothing is culled. The "unexplained +18 ms" noted earlier was the frame-queueing artifact described under GPU timing.
 - **The remaining per-pixel table error is the τ issue from step 2:** τ = 0.3 + fix scores 2.89 ‰ on the table (τ = 0.3 without the fix: 1.82 ‰, it had no leak to remove) but 30 ‰ on open floor.
 
 ### GPU timing (Nov 26, `docs/timing/timing.md`)
 
-1280×800, M2 Pro, 2048² map, PCF 3×3 unless noted, culling on unless noted. Cost over `none` (median GPU frame ms, 3 interleaved rounds × 60 frames, a fresh browser per preset):
+**What was wrong with the first timings.** Several numbers didn't add up (per-pixel + fix 18 ms more than per-pixel, although the same light pass added 3–4 ms elsewhere; per-fragment (b) +5.6 in one run and +20 in the next, with a bimodal spread). Per-camera timer queries (`window.__capture.cameraTimes`) found the cause: the extra milliseconds all landed on the frame's **first pass**, the light depth camera, which draws only the two casters (~0.15 ms of real work) but read up to 17.7 ms. That happened with one splat camera as well as three (per-Gaussian k9 without culling), and it vanished at 640×400, where the frames fit the budget. So: when a frame needs more than the 16.7 ms display interval, the GPU falls behind and the next frame's first pass is timed from submission, **including the wait for the previous frame**. Every number over ~15 ms in the earlier tables was inflated by up to one frame interval, and frames near the budget flipped between the two states (the bimodal runs). Ruled out on the way: CPU stalls (CPU render time 0.2–1 ms), per-frame splat work-buffer copies or re-sorts (none), and two splat cameras sharing a layer (the first-surface camera got its own layer, `SplatLight`, anyway). Also: per-camera times overlap (the GPU runs passes concurrently; per-pixel's main + depth cameras sum to 10.9 ms within a 6.9 ms frame), so they can't simply be added.
 
-| | openFloor | table | bike |
+**Fix: the split timer.** Throttling the frame rate avoids the wait, but over a long run the GPU clocks down in the idle gaps (no-shadow frames read 25 ms instead of 8.5), so it was dropped. Instead each frame is timed as two back-to-back intervals: `first` (the first camera, which absorbs any wait) and `rest` (everything after it). Under budget, `rest` matches the whole-frame time (none 9.1 vs 8.4, per-pixel + fix at 640×400 8.5 vs 8.8) and `first` stays at ~0.15 ms; over budget, `first` takes the whole wait (up to 27 ms) and `rest` stays tight (p10–p90 within ~1–3 ms). As a check, the wait appears exactly when `rest` passes ~15 ms. `timing.md` lists `first` next to each method.
+
+**Results** (1280×800, M2 Pro, 2048² map, PCF 3×3, culling on unless noted; `rest` median over `none`, 3 interleaved rounds × 60 frames):
+
+| | open floor | table | bike |
 |---|---|---|---|
-| none (absolute) | 8.5 | 11.7 | 7.1 |
-| engine catcher | +0.1 | +0.1 | +1.3 |
-| our catcher | −0.0 | +0.1 | +1.0 |
-| per-Gaussian k1 | +0.4 | +0.2 | +2.4 |
-| per-Gaussian k9 GH | +7.2 | +15.1 | +32.5 |
-| per-Gaussian k9 GH, no cull | +20.8 | +20.1 | +33.1 |
-| per-fragment (a) | +5.4 | +22.5 | +7.8 |
-| per-fragment (a), no cull | **+43.5** | **+54.8** | +6.9 |
-| per-fragment (a), PCF 1 tap | +4.6 | +20.6 | +6.5 |
-| per-fragment (b) | +5.6 | +23.0 | +8.3 |
-| per-pixel (d) front, (b) | +6.3 | +28.2 | +4.6 |
+| none (absolute) | 8.5 | 12.9 | 7.1 |
+| engine catcher / our catcher | −0.3 / −0.2 | +0.5 / +0.9 | −0.1 / +0.1 |
+| per-Gaussian k1 | +0.3 | +1.1 | +2.9 |
+| per-Gaussian k9 GH, no cull → cull | +18.8 → +9.0 | +12.4 → +6.6 | +37.4 → +37.1 |
+| per-fragment (a), no cull → cull | +27.1 → **+6.3** | +32.2 → **+8.6** | +9.7 → +9.0 |
+| per-fragment (a), PCF 1 tap | +5.4 | +5.8 | +6.7 |
+| per-fragment (b) | +6.7 | +9.1 | +10.6 |
+| per-pixel (d) | +6.4 | +10.1 | +5.4 |
+| **per-pixel + leak fix** | **+8.8** | **+12.3** | +12.2 |
+| per-Gaussian k1 + leak fix | +3.4 | +2.5 | +14.0 |
 
-- **Culling cuts per-fragment by 8× on open floor** (43.5 → 5.4 ms) and 2.4× on the table, with an identical image. On the table the ball is close to the camera, so the Gaussians near its shadow cover much of the screen and fewer get skipped. On the bike nearly everything is under the ball, so nothing is skipped.
-- **The 9 PCF taps are not the bottleneck**: 1 tap saves only 1–2 ms. The cost is running the per-fragment shader across the overdraw at all.
-- **Per-pixel costs about one extra splat render**: the depth camera re-sorts and re-rasterizes the whole splat. That is cheap where the splat is cheap (open floor +6.3, bike +4.6) and expensive where the frame is splat-heavy (table +28). Its lookup is one per pixel, so PCF doesn't matter (pcf0 is the same). The obvious knob is rendering the depth pass at half resolution.
-- The catchers and per-Gaussian k1 stay within about 1 ms of `none` on the apartment; tighter spreads this run (fresh browser per preset) make those small numbers more believable, but treat < 1 ms as noise.
-- **Absolute numbers move between runs** (`none` was 6.2 ms in the first run, 8.5 ms here; k9 on the table +7.8 then +15.1). Compare methods within one run, where they are interleaved; don't compare across runs.
-- The first full run crashed Chrome's GPU process in round 3 ("Target closed") after minutes of the no-cull variants. Toggling per-pixel 14× in a row showed no leak (texture memory flat at 104 MB), so the script now uses a fresh browser per preset and retries a preset up to twice.
+- **Culling** makes per-fragment 3.7–4.3× cheaper on the apartment (identical image). On the bike nearly everything is under the ball, so nothing is skipped.
+- **PCF** 9 taps vs 1 costs 0.9–2.9 ms for per-fragment; the cost is mostly running the per-fragment shader over the overdraw.
+- **Per-pixel** costs about one extra splat render (+5–10 ms) and is the cheapest direct method on the bike. **The leak fix** adds ~2.3 ms on the apartment (the light pass only draws Gaussians near a shadow) but ~7–11 ms on the bike, where it can't cull anything.
+- The catchers and per-Gaussian k1 are within ~1 ms of `none` (treat < 1 ms as noise).
+- Corrections to earlier numbers in these notes: per-pixel on the table is +10 ms, not +28–31; per-fragment (b) on the table +9, not +23–28; per-fragment (a) without culling +27 / +32, not +43.5 / +54.8.
+- The first full run crashed Chrome's GPU process in round 3 ("Target closed") after minutes of the no-cull variants. Toggling per-pixel 14× in a row showed no leak (texture memory flat at 104 MB), so the script uses a fresh browser per preset and retries a preset up to twice.
 
 Bicycle note: `bicycle.sog` is the segmented bike with no ground, so the bike is the only receiver. Per-Gaussian and the catcher can't be compared there; it only shows that per-Gaussian works on small Gaussians.
 

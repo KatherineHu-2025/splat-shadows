@@ -142,8 +142,13 @@ app.scene.ambientLight = new Color(0.35, 0.35, 0.4);
 // ---------------------------------------------------------------------------------------------
 const splatDepthLayer = new Layer({ name: 'SplatDepth' });
 app.scene.layers.push(splatDepthLayer);
+// The first-surface camera along the light gets a layer of its own. Sharing SplatDepth with the
+// (perspective) splat depth camera cost ~16 ms per frame of extra GPU work before rendering
+// whenever both were on (docs/dev-notes.md, GPU timing): one splat layer per camera.
+const splatLightLayer = new Layer({ name: 'SplatLight' });
+app.scene.layers.push(splatLightLayer);
 const splat = new Entity('Splat');
-splat.addComponent('gsplat', { asset: assets.scene, castShadows: false, layers: [LAYERID_WORLD, splatDepthLayer.id] });
+splat.addComponent('gsplat', { asset: assets.scene, castShadows: false, layers: [LAYERID_WORLD, splatDepthLayer.id, splatLightLayer.id] });
 splat.setLocalPosition(...sceneCfg.position);
 splat.setLocalEulerAngles(...sceneCfg.euler);
 splat.setLocalScale(sceneCfg.scale, sceneCfg.scale, sceneCfg.scale);
@@ -210,7 +215,7 @@ app.scene.on('prerender:layer', (cam) => {
 const DEPTH_FAR = 60000; // < RGBA16F max (65504)
 const depthBlendFront = new BlendState(true, BLENDEQUATION_MIN, BLENDMODE_ONE, BLENDMODE_ONE, BLENDEQUATION_MAX, BLENDMODE_ONE, BLENDMODE_ONE);
 const splatMaterialOf = (cameraEntity) => app.renderer.gsplatDirector?.camerasMap.get(cameraEntity.camera.camera)
-    ?.layersMap.get(splatDepthLayer)?.gsplatManager?.renderer?.material ?? null;
+    ?.layersMap.get(cameraEntity === fsCam ? splatLightLayer : splatDepthLayer)?.gsplatManager?.renderer?.material ?? null;
 // front = MIN blend + clear to FAR; otherwise premultiplied + clear to 0. Applies to one camera.
 const syncSplatPassBlend = (cameraEntity, front) => {
     const mat = splatMaterialOf(cameraEntity);
@@ -266,7 +271,7 @@ fsCam.addComponent('camera', {
     aspectRatio: 1,
     nearClip: lightDepth.nearClip,
     farClip: lightDepth.farClip,
-    layers: [splatDepthLayer.id],
+    layers: [splatLightLayer.id],
     renderTarget: makeSplatDepthTarget(FS_RES, FS_RES),
     priority: -8, // after the light depth camera (-10), before the splat depth camera (-5)
     clearColor: new Color(DEPTH_FAR, 0, 0, 0),
@@ -576,6 +581,47 @@ window.__capture = {
     }),
     grab: () => new Promise((resolve) => grabRequests.push(resolve)),
     gpuAvailable: () => !!device.extDisjointTimerQuery,
+    // n frames of { first, rest } GPU ms (see splitTimer); pauses the whole-frame timer
+    splitTimes: (n = 120) => new Promise((resolve) => {
+        if (gpuProfiler) gpuProfiler.enabled = false;
+        splitTimer.samples = [];
+        const tick = () => {
+            if (splitTimer.samples.length >= n) {
+                const out = splitTimer.samples;
+                splitTimer.on = false;
+                splitTimer.samples = null;
+                if (gpuProfiler) gpuProfiler.enabled = true;
+                resolve(out);
+            } else {
+                requestAnimationFrame(tick);
+            }
+        };
+        requestAnimationFrame(() => requestAnimationFrame(() => { splitTimer.on = true; tick(); }));
+    }),
+    // n frames of { gpu: whole-frame GPU ms, cpuRender: CPU ms spent in app.render }
+    frameSamples: (n = 120) => new Promise((resolve) => {
+        frameSamples = [];
+        const tick = () => (frameSamples.length >= n ? (resolve(frameSamples), frameSamples = null) : requestAnimationFrame(tick));
+        tick();
+    }),
+    // n frames of per-camera GPU ms ({ cameraName: ms, ..., cpuRender }); pauses the whole-frame timer
+    cameraTimes: (n = 120) => new Promise((resolve) => {
+        if (gpuProfiler) gpuProfiler.enabled = false;
+        camTimer.samples = [];
+        const tick = () => {
+            if (camTimer.samples.length >= n) {
+                const out = camTimer.samples;
+                camTimer.on = false;
+                camTimer.samples = null;
+                if (gpuProfiler) gpuProfiler.enabled = true;
+                resolve(out);
+            } else {
+                requestAnimationFrame(tick);
+            }
+        };
+        // the engine stops its whole-frame query at the next frame start; only then start ours
+        requestAnimationFrame(() => requestAnimationFrame(() => { camTimer.on = true; tick(); }));
+    }),
     // collect n GPU frame times (ms) with the current settings
     gpuTimes: (n = 120) => new Promise((resolve) => {
         gpuSamples = [];
@@ -600,13 +646,99 @@ const gpuTimes = [];
 const gpuProfiler = device.gpuProfiler;
 if (gpuProfiler) gpuProfiler.enabled = true;
 let gpuSamples = null; // collecting for __capture.gpuTimes
+let frameSamples = null; // collecting for __capture.frameSamples: { gpu, cpuRender } per frame
 app.on('frameend', () => {
+    pollCamTimer();
+    pollSplitTimer();
     const ms = gpuProfiler?.frameTime;
     if (ms === undefined || ms <= 0) return;
     gpuTimes.push(ms);
     if (gpuTimes.length > 240) gpuTimes.shift();
     if (gpuSamples) gpuSamples.push(ms);
+    if (frameSamples) frameSamples.push({ gpu: ms, cpuRender: app.stats.frame.renderTime });
 });
+// Diagnostic: per-camera GPU timers (window.__capture.cameraTimes). A TIME_ELAPSED query around
+// each camera's own rendering, from the scene's prerender/postrender events. WebGL allows one
+// active query, so the engine's whole-frame timer is paused while this runs. Comparing the sum of
+// cameras with the whole frame shows how much of the frame time is GPU idle between passes.
+const camTimer = { on: false, ext: device.extDisjointTimerQuery, pending: [], current: null, frame: null, samples: null };
+const camTimerName = (cam) => cam.entity.name;
+app.scene.on('prerender', (cam) => {
+    if (!camTimer.on || camTimer.current) return;
+    const gl = device.gl;
+    const q = gl.createQuery();
+    gl.beginQuery(camTimer.ext.TIME_ELAPSED_EXT, q);
+    camTimer.current = { q, name: camTimerName(cam) };
+});
+app.scene.on('postrender', () => {
+    if (!camTimer.on || !camTimer.current) return;
+    device.gl.endQuery(camTimer.ext.TIME_ELAPSED_EXT);
+    (camTimer.frame ??= []).push(camTimer.current);
+    camTimer.current = null;
+});
+const pollCamTimer = () => {
+    if (!camTimer.on) return;
+    const gl = device.gl;
+    if (camTimer.frame) {
+        camTimer.pending.push({ queries: camTimer.frame, cpuRender: app.stats.frame.renderTime });
+        camTimer.frame = null;
+    }
+    while (camTimer.pending.length) {
+        const f = camTimer.pending[0];
+        if (!f.queries.every((x) => gl.getQueryParameter(x.q, gl.QUERY_RESULT_AVAILABLE))) break;
+        camTimer.pending.shift();
+        const disjoint = gl.getParameter(camTimer.ext.GPU_DISJOINT_EXT);
+        const row = { cpuRender: f.cpuRender };
+        for (const x of f.queries) {
+            row[x.name] = (row[x.name] ?? 0) + gl.getQueryParameter(x.q, gl.QUERY_RESULT) / 1e6;
+            gl.deleteQuery(x.q);
+        }
+        if (!disjoint && camTimer.samples) camTimer.samples.push(row);
+    }
+};
+// Split timer (window.__capture.splitTimes), what scripts/timing.mjs uses. When a frame is over
+// the 16.7 ms budget the GPU falls behind, and a whole-frame timer then also counts the wait for
+// the previous frame: measured up to +18 ms, all of it on the frame's first pass (the light depth
+// camera, ~0.15 ms of real work). Throttling the frame rate avoids the wait but lets the GPU clock
+// down (no-shadow frames read 25 ms instead of 8.5). So the frame is timed as two back-to-back
+// intervals: `first` = the first camera (it absorbs the wait), `rest` = from the end of that camera
+// to the end of the frame (all the remaining work, no wait). Method cost = rest - rest(none).
+const splitTimer = { on: false, ext: device.extDisjointTimerQuery, phase: 0, frame: null, pending: [], samples: null };
+app.scene.on('prerender', () => {
+    if (!splitTimer.on || splitTimer.phase !== 0) return;
+    const gl = device.gl;
+    splitTimer.frame = { first: gl.createQuery(), rest: gl.createQuery() };
+    gl.beginQuery(splitTimer.ext.TIME_ELAPSED_EXT, splitTimer.frame.first);
+    splitTimer.phase = 1;
+});
+app.scene.on('postrender', () => {
+    if (!splitTimer.on || splitTimer.phase !== 1) return;
+    const gl = device.gl;
+    gl.endQuery(splitTimer.ext.TIME_ELAPSED_EXT);
+    gl.beginQuery(splitTimer.ext.TIME_ELAPSED_EXT, splitTimer.frame.rest);
+    splitTimer.phase = 2;
+});
+app.on('postrender', () => {
+    if (splitTimer.phase !== 2) return;
+    device.gl.endQuery(splitTimer.ext.TIME_ELAPSED_EXT);
+    splitTimer.pending.push(splitTimer.frame);
+    splitTimer.frame = null;
+    splitTimer.phase = 0;
+});
+const pollSplitTimer = () => {
+    const gl = device.gl;
+    while (splitTimer.pending.length) {
+        const f = splitTimer.pending[0];
+        if (!gl.getQueryParameter(f.rest, gl.QUERY_RESULT_AVAILABLE)) break;
+        splitTimer.pending.shift();
+        const disjoint = gl.getParameter(splitTimer.ext.GPU_DISJOINT_EXT);
+        const first = gl.getQueryParameter(f.first, gl.QUERY_RESULT) / 1e6;
+        const rest = gl.getQueryParameter(f.rest, gl.QUERY_RESULT) / 1e6;
+        gl.deleteQuery(f.first);
+        gl.deleteQuery(f.rest);
+        if (!disjoint && splitTimer.samples) splitTimer.samples.push({ first, rest });
+    }
+};
 const statsEl = document.getElementById('stats');
 let statsTimer = 0;
 // proxy truth: the floor is the measured floorY (not the catcher-shift slider)
