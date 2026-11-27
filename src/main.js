@@ -20,6 +20,7 @@ import {
     Mat4,
     Mouse,
     PIXELFORMAT_RGBA16F,
+    PROJECTION_ORTHOGRAPHIC,
     RESOLUTION_AUTO,
     RenderTarget,
     SEMANTIC_POSITION,
@@ -189,9 +190,17 @@ depthCam.enabled = false;
 camera.addChild(depthCam);
 // uSplatPass tells the shared splat shader which camera is drawing. It goes through the device
 // scope, not the material: material parameters would be the same for both cameras.
+// 1 = splat depth camera, 2 = first-surface camera along the light (created below), 0 = any other.
 const splatPassUniform = device.scope.resolve('uSplatPass');
 splatPassUniform.setValue(0);
-app.scene.on('prerender:layer', (cam) => splatPassUniform.setValue(cam === depthCam.camera ? 1 : 0));
+app.scene.on('prerender:layer', (cam) => {
+    splatPassUniform.setValue(cam === depthCam.camera ? 1 : cam === fsCam.camera ? 2 : 0);
+    // The first-surface camera's splat material copy would otherwise sample the very texture it
+    // renders into (uFirstSurfaceMap comes from the shared material, re-copied every frame before
+    // rendering). WebGL refuses that feedback loop and the draw writes nothing. The pass doesn't
+    // need the map, so point this camera's copy at a dummy right before it draws.
+    if (cam === fsCam.camera) splatMaterialOf(fsCam)?.setParameter('uFirstSurfaceMap', fsDummyTexture);
+});
 // Blend state of the depth camera's splat material. Each camera gets its own splat renderer, whose
 // material copies parameters and chunks from app.scene.gsplat.material but keeps its own blend
 // state, so this changes the depth pass only. 'front' should not depend on the per-camera CPU sort,
@@ -200,17 +209,18 @@ app.scene.on('prerender:layer', (cam) => splatPassUniform.setValue(cam === depth
 // 'mean' needs the back-to-front sort and keeps premultiplied blending.
 const DEPTH_FAR = 60000; // < RGBA16F max (65504)
 const depthBlendFront = new BlendState(true, BLENDEQUATION_MIN, BLENDMODE_ONE, BLENDMODE_ONE, BLENDEQUATION_MAX, BLENDMODE_ONE, BLENDMODE_ONE);
-const depthSplatMaterial = () => app.renderer.gsplatDirector?.camerasMap.get(depthCam.camera.camera)
+const splatMaterialOf = (cameraEntity) => app.renderer.gsplatDirector?.camerasMap.get(cameraEntity.camera.camera)
     ?.layersMap.get(splatDepthLayer)?.gsplatManager?.renderer?.material ?? null;
-const syncDepthPassBlend = (front) => {
-    const mat = depthSplatMaterial();
-    if (!mat) return; // created on the first frame the depth camera renders
+// front = MIN blend + clear to FAR; otherwise premultiplied + clear to 0. Applies to one camera.
+const syncSplatPassBlend = (cameraEntity, front) => {
+    const mat = splatMaterialOf(cameraEntity);
+    if (!mat) return; // created on the first frame the camera renders
     if (front && mat.blendState.attachment0 !== depthBlendFront.attachment0) {
         mat.blendState = depthBlendFront;
     } else if (!front && mat.blendType !== BLEND_PREMULTIPLIED) {
         mat.blendType = BLEND_PREMULTIPLIED;
     }
-    depthCam.camera.clearColor = front ? new Color(DEPTH_FAR, 0, 0, 0) : new Color(0, 0, 0, 0);
+    cameraEntity.camera.clearColor = front ? new Color(DEPTH_FAR, 0, 0, 0) : new Color(0, 0, 0, 0);
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -240,6 +250,33 @@ app.root.addChild(light);
 const anchor = new Vec3(...sceneCfg.anchor);
 const lightDepth = new LightDepth(app, { resolution: SHADOW_RES, halfExtent: 4, distance: 20 });
 lightDepth.target.copy(anchor);
+
+// First-surface camera (leak fix, issue A in docs/dev-notes.md). A child of the light depth camera
+// with the same orthographic frustum, so its texels line up with the shadow map's uv. It renders the
+// splat (SplatDepth layer) with uSplatPass = 2: per texel, where the light first hits the splat,
+// i.e. the front-most Gaussian with alpha >= the light-side threshold (MIN blend, like 'front').
+// lightVisibility() then ignores receivers more than a tolerance behind that surface.
+// ?fsres= sets its size (default 1024: 7.8 mm texels over the 8 m frustum).
+const FS_RES = [256, 512, 1024, 2048].includes(parseInt(query.get('fsres'), 10)) ? parseInt(query.get('fsres'), 10) : 1024;
+const fsCam = new Entity('FirstSurfaceCamera');
+fsCam.addComponent('camera', {
+    projection: PROJECTION_ORTHOGRAPHIC,
+    orthoHeight: lightDepth.halfExtent,
+    aspectRatioMode: 1, // ASPECT_MANUAL
+    aspectRatio: 1,
+    nearClip: lightDepth.nearClip,
+    farClip: lightDepth.farClip,
+    layers: [splatDepthLayer.id],
+    renderTarget: makeSplatDepthTarget(FS_RES, FS_RES),
+    priority: -8, // after the light depth camera (-10), before the splat depth camera (-5)
+    clearColor: new Color(DEPTH_FAR, 0, 0, 0),
+    toneMapping: TONEMAP_LINEAR,
+    gammaCorrection: GAMMA_NONE
+});
+fsCam.enabled = false;
+lightDepth.entity.addChild(fsCam);
+const fsDummyTexture = new Texture(device, { name: 'FirstSurfaceDummy', width: 1, height: 1, format: PIXELFORMAT_RGBA16F, mipmaps: false });
+const lightInvViewProj = new Mat4();
 
 // ---------------------------------------------------------------------------------------------
 // Virtual shadow casters (placed by presets; physics comes later).
@@ -350,7 +387,9 @@ const DEPTH_MODES = { 0: 'front', 1: 'mean' };
 const state = {
     // bias and maxDist are in metres along the light; converted to normalized light depth per frame
     mode: 'perGaussian', az: 30, el: 55, intensity: 0.6, bias: 0.08, maxDist: 0, groundY: sceneCfg.floorY,
-    animate: false, samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1, visView: false
+    animate: false, samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1,
+    // first-surface map (leak fix): on/off, tolerance behind the surface (m), light-side alpha threshold
+    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3, visView: false
 };
 
 const modesEl = document.getElementById('modes');
@@ -387,6 +426,7 @@ bindSlider('bias', 'bias', (v) => `${v.toFixed(3)} m`);
 bindSlider('maxd', 'maxDist', (v) => (v > 0 ? `${v.toFixed(2)} m` : 'off'));
 bindSlider('gy', 'groundY', (v) => v.toFixed(3));
 bindSlider('sig', 'sampleSigma', (v) => `${v.toFixed(2)}σ`);
+bindSlider('fsTol', 'fsTol', (v) => `${v.toFixed(2)} m`);
 sliders.groundY.set(sceneCfg.floorY);
 
 const animEl = document.getElementById('anim');
@@ -399,6 +439,8 @@ document.getElementById('posEstimate').addEventListener('change', (e) => { state
 document.getElementById('depthMode').addEventListener('change', (e) => { state.depthMode = parseInt(e.target.value, 10); });
 document.getElementById('depthAlpha').addEventListener('change', (e) => { state.depthAlpha = parseFloat(e.target.value); });
 document.getElementById('cull').addEventListener('change', (e) => { state.cull = e.target.checked ? 1 : 0; });
+document.getElementById('firstSurface').addEventListener('change', (e) => { state.firstSurface = e.target.checked ? 1 : 0; });
+document.getElementById('fsAlpha').addEventListener('change', (e) => { state.fsAlpha = parseFloat(e.target.value); });
 document.getElementById('vis').addEventListener('change', (e) => setVisView(e.target.checked));
 
 // Presets
@@ -450,6 +492,7 @@ const configName = () => [sceneKey, state.preset, state.mode,
     state.mode === 'perFragment' ? `pos${POS_ESTIMATES[state.posEstimate]}` : '',
     state.mode === 'perPixel' ? `depth${DEPTH_MODES[state.depthMode]}${state.depthMode ? '' : state.depthAlpha}-pos${POS_ESTIMATES[state.posEstimate]}` : '',
     state.cull ? '' : 'nocull',
+    state.firstSurface ? `fs-t${state.fsTol}-a${state.fsAlpha}` : '',
     `pcf${state.pcf}`, `b${state.bias}`, state.maxDist > 0 ? `md${state.maxDist}` : '', `res${SHADOW_RES}`,
     `gy${state.groundY}`, state.visView ? 'vis' : 'color', `az${state.az}-el${state.el}`].filter(Boolean).join('_');
 document.getElementById('save').addEventListener('click', () => { saveRequested = true; });
@@ -478,7 +521,7 @@ app.on('frameend', () => {
 function applyConfig(cfg) {
     if (cfg.preset && sceneCfg.presets[cfg.preset]) applyPreset(cfg.preset);
     if (cfg.mode && MODES[cfg.mode]) setMode(cfg.mode);
-    for (const key of ['az', 'el', 'intensity', 'bias', 'maxDist', 'groundY', 'sampleSigma']) {
+    for (const key of ['az', 'el', 'intensity', 'bias', 'maxDist', 'groundY', 'sampleSigma', 'fsTol']) {
         if (cfg[key] !== undefined && cfg[key] !== null) sliders[key].set(Number(cfg[key]));
     }
     for (const key of ['samples', 'pcf', 'stencil', 'posEstimate', 'depthMode']) {
@@ -491,6 +534,14 @@ function applyConfig(cfg) {
         state.depthAlpha = Number(cfg.depthAlpha);
         document.getElementById('depthAlpha').value = String(state.depthAlpha);
     }
+    if (cfg.firstSurface !== undefined && cfg.firstSurface !== null) {
+        state.firstSurface = Number(cfg.firstSurface) ? 1 : 0;
+        document.getElementById('firstSurface').checked = !!state.firstSurface;
+    }
+    if (cfg.fsAlpha !== undefined && cfg.fsAlpha !== null) {
+        state.fsAlpha = Number(cfg.fsAlpha);
+        document.getElementById('fsAlpha').value = String(state.fsAlpha);
+    }
     if (cfg.cull !== undefined && cfg.cull !== null) {
         state.cull = Number(cfg.cull) ? 1 : 0;
         document.getElementById('cull').checked = !!state.cull;
@@ -501,7 +552,7 @@ function applyConfig(cfg) {
         setVisView(on);
     }
 }
-const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf', pos: 'posEstimate', dm: 'depthMode', da: 'depthAlpha', cull: 'cull',
+const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf', pos: 'posEstimate', dm: 'depthMode', da: 'depthAlpha', cull: 'cull', fs: 'firstSurface', fst: 'fsTol', fsa: 'fsAlpha',
     bias: 'bias', maxd: 'maxDist', gy: 'groundY', az: 'az', el: 'el', int: 'intensity', vis: 'vis' };
 const queryConfig = {};
 for (const [q, key] of Object.entries(QUERY_KEYS)) if (query.has(q)) queryConfig[key] = query.get(q);
@@ -583,6 +634,10 @@ const setShadowParams = (mat, intensity) => {
     mat.setParameter('uPcfRadius', state.pcf);
     mat.setParameter('uLightTexel', 1 / SHADOW_RES);
     mat.setParameter('uShadowIntensity', intensity);
+    mat.setParameter('uFirstSurface', state.firstSurface);
+    mat.setParameter('uFirstSurfaceMap', fsCam.camera.renderTarget.colorBuffer);
+    mat.setParameter('uFirstSurfaceTol', state.fsTol / lightDepth.depthRange);
+    mat.setParameter('uLightDepthRange', lightDepth.depthRange);
 };
 let t = 0;
 app.on('update', (dt) => {
@@ -628,6 +683,12 @@ app.on('update', (dt) => {
     const depthMode = state.mode === 'truthMask' ? 2 : state.depthMode;
     splatMat.setParameter('uDepthMode', depthMode);
     splatMat.setParameter('uProxyMargin', PROXY_MARGIN);
+    // first-surface pass from the light (only rendered while the option is on)
+    fsCam.enabled = !!state.firstSurface;
+    lightInvViewProj.copy(lightDepth.getViewProj()).invert();
+    splatMat.setParameter('uLightInvViewProj', lightInvViewProj.data);
+    splatMat.setParameter('uLightViewport', [FS_RES, FS_RES]);
+    splatMat.setParameter('uLightDepthAlpha', state.fsAlpha);
     setProxyParams(splatMat);
     splatMat.setParameter('uDepthAlpha', state.depthAlpha); // front: nearest Gaussian with alpha >= this
     // cull test: casters' bounding spheres in light space (uv rect + nearest depth)
@@ -666,7 +727,8 @@ app.on('update', (dt) => {
     splatMat.update();
 
     // per-pixel: keep the splat depth target at canvas size, and feed the full-screen pass
-    if (depthCam.enabled) syncDepthPassBlend(depthMode === 0);
+    if (depthCam.enabled) syncSplatPassBlend(depthCam, depthMode === 0);
+    if (fsCam.enabled) syncSplatPassBlend(fsCam, true);
     const depthRT = depthCam.camera.renderTarget;
     if (depthRT.width !== device.width || depthRT.height !== device.height) {
         depthCam.camera.renderTarget = makeSplatDepthTarget(device.width, device.height);

@@ -35,6 +35,7 @@ uniform float uStencil;      // 0 = ring (equal weights), 1 = Gauss-Hermite (den
 // uCasterMinZ = the casters' nearest normalized light depth. uLightUvPerM / uLightZPerM convert
 // metres into those units (the light camera is orthographic, so both are constants).
 uniform float uCull;
+uniform float uSplatPass;   // which camera is drawing (set per camera in main.js; 2 = first-surface pass)
 uniform vec4 uCasterRect;
 uniform float uCasterMinZ;
 uniform float uLightUvPerM;
@@ -149,6 +150,15 @@ void modifySplatColor(vec3 center, inout vec4 clr) {
     setShadowNormal(shortestAxis());
     setShadowRadius(3.0 * maxScale());
     setShadowFlag(maybe ? 1.0 : 0.0);
+
+    // First-surface pass from the light: it only keeps fragments behind a caster in that caster's
+    // texels, which is exactly what maybeShadowed() tests conservatively. Every other Gaussian is
+    // dropped before rasterization (the engine discards splats with alpha <= alphaClip right after
+    // this call), so the pass costs only the Gaussians near a shadow.
+    if (uSplatPass > 1.5 && !maybe) {
+        clr.a = 0.0;
+        return;
+    }
 
     if (abs(uShadowMode - 3.0) < 0.5) {
         // per-fragment: the lookup happens per pixel in the fragment shader

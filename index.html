@@ -68,6 +68,13 @@
             <select id="depthAlpha"><option value="0.02">0.02</option><option value="0.05" selected>0.05</option><option value="0.1">0.1</option><option value="0.3">0.3</option><option value="0.5">0.5</option></select>
         </label>
         <label><input id="cull" type="checkbox" checked> Skip Gaussians no caster can shadow</label>
+        <div class="section">Leak fix</div>
+        <label><input id="firstSurface" type="checkbox"> First-surface map from the light</label>
+        <label>Tolerance behind the surface <span id="fsTolv"></span></label>
+        <input id="fsTol" type="range" min="0.01" max="1" step="0.01" value="0.2">
+        <label>Light-side threshold τ
+            <select id="fsAlpha"><option value="0.05">0.05</option><option value="0.1">0.1</option><option value="0.3" selected>0.3</option><option value="0.5">0.5</option></select>
+        </label>
         <label><input id="vis" type="checkbox"> Visibility view (for error measurement)</label>
         <label><input id="anim" type="checkbox"> Animate casters</label>
         <button id="save" style="margin-top:6px;width:100%">Save frame as PNG</button>

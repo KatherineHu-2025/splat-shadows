@@ -32,7 +32,8 @@ if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
 // Experiment design. Every job is one frame. `ref` names the job its error is measured against.
 // ---------------------------------------------------------------------------------------------
 const FLOOR_Y = { apartment: -0.03, bicycle: 0 };
-const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1 };
+const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1,
+    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3 };
 const PRESETS = { apartment: ['occluded', 'openFloor', 'openFloorB', 'contact', 'table'], bicycle: ['overhead'] };
 const SWEEP_PRESETS = ['openFloor', 'contact', 'table']; // knob sweeps run on these
 // Presets with a proxy truth (floor plane + tabletop rectangle, see proxyScene.glsl). Every vis frame
@@ -83,6 +84,33 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
                 res: 4096, views: ['color', 'vis'], ref: SWEEP_PRESETS.includes(preset) && preset !== 'table' ? 'res__ourCatcher-res4096' : null
             });
             add(scene, preset, 'truth', 'mask', { mode: 'truthMask', posEstimate: 1 });
+
+            // 10. First-surface map from the light (the leak fix). Each method with the fix on, vs the
+            // same method without it (ref), plus the tolerance and the light-side threshold.
+            for (const [label, cfg] of Object.entries({
+                ourCatcher: { mode: 'ourCatcher' },
+                'perGaussian-k1': { mode: 'perGaussian' },
+                'perGaussian-k9-gh': { mode: 'perGaussian', samples: 9, stencil: 1 },
+                'perFragment-a': { mode: 'perFragment', posEstimate: 0 },
+                'perFragment-b': { mode: 'perFragment', posEstimate: 1 },
+                'perPixel-front-b': { mode: 'perPixel', depthMode: 0, posEstimate: 1 }
+            })) add(scene, preset, 'firstSurface', label, { ...cfg, firstSurface: 1 }, { ref: `methods__${label}` });
+            for (const tol of [0.02, 0.05, 0.1, 0.4]) {
+                add(scene, preset, 'firstSurface', `perPixel-front-b-tol${tol}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1, fsTol: tol },
+                    { ref: 'firstSurface__perPixel-front-b' });
+            }
+            for (const fa of [0.05, 0.1, 0.5]) {
+                add(scene, preset, 'firstSurface', `perPixel-front-b-fsa${fa}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1, fsAlpha: fa },
+                    { ref: 'firstSurface__perPixel-front-b' });
+            }
+            // the blending methods also shade sub-surface Gaussians, which a tight tolerance un-shadows
+            for (const [label, cfg] of Object.entries({ 'perGaussian-k1': { mode: 'perGaussian' }, 'perFragment-b': { mode: 'perFragment', posEstimate: 1 } })) {
+                for (const tol of [0.1, 0.4, 0.8]) {
+                    add(scene, preset, 'firstSurface', `${label}-tol${tol}`, { ...cfg, firstSurface: 1, fsTol: tol }, { ref: `methods__${label}` });
+                }
+            }
+            add(scene, preset, 'firstSurface', 'perPixel-front-b-da0.3', { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthAlpha: 0.3, firstSurface: 1 },
+                { ref: 'depthAlpha__front-b-da0.3' });
 
             // 8. Per-pixel front-most threshold tau. Reference: tau = 0.05, the best vs truth.
             for (const da of [0.01, 0.02, 0.05, 0.1, 0.3, 0.5]) {

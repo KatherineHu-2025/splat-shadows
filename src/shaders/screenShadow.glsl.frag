@@ -34,6 +34,7 @@ void main(void) {
         float occluded = texture(uSplatDepth, uv).a;
         shade = (proxyRayDist(uCamPos, dir) > 0.0 && occluded < 0.5) ? 1.0 : 0.0;
     } else if (uTruth > 0.5) {
+        gFirstSurfaceOn = 0.0; // the truth uses its own analytic tabletop test, not the splat's
         float t = proxyRayDist(uCamPos, dir);
         if (t > 0.0) {
             vec3 p = uCamPos + t * dir;

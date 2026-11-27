@@ -13,6 +13,8 @@
 //   vs a reference frame R (the job's `ref`, or the preset's proxy `truth`, over its truth mask):
 //   mae     = mean |v - vR| over the support (pixels where either frame has v < 0.98)
 //   massRatio = mass / massR                      < 1 too faint, > 1 too much shadow
+//   err     = sum |v - vR| / #scored pixels * 1000   total error (per mille); mae over the support can
+//             rise when a method removes a faint low-error region (the support shrinks), err cannot
 //   falseShadow = #(v < 0.5 & vR >= 0.5) / #(vR < 0.5)   shadow where the reference is lit
 //   falseLit    = #(v >= 0.5 & vR < 0.5) / #(vR < 0.5)   lit where the reference is shadowed
 
@@ -127,9 +129,10 @@ function stats(v, mask) {
 }
 
 function compare(v, r, mask) {
-    let support = 0, absErr = 0, refShadow = 0, falseShadow = 0, falseLit = 0, mass = 0, massR = 0;
+    let n = 0, support = 0, absErr = 0, refShadow = 0, falseShadow = 0, falseLit = 0, mass = 0, massR = 0;
     for (let i = 0; i < v.length; i++) {
         if (mask[i]) continue;
+        n++;
         mass += 1 - v[i];
         massR += 1 - r[i];
         if (v[i] < 0.98 || r[i] < 0.98) {
@@ -143,6 +146,9 @@ function compare(v, r, mask) {
     }
     return {
         mae: support ? absErr / support : 0,
+        // total error per mille of the scored pixels: unlike mae (normalized by the support), it
+        // can only drop when a method removes wrong shadow, so use it to compare a fix
+        err: n ? (absErr / n) * 1000 : 0,
         massRatio: massR ? mass / massR : null,
         falseShadow: refShadow ? falseShadow / refShadow : null,
         falseLit: refShadow ? falseLit / refShadow : null
@@ -191,13 +197,13 @@ for (const r of results) {
 for (const [k, rows] of groups) {
     const hasTruth = rows.some((r) => r.vsTruth);
     const scored = rows.find((r) => r.truthPixels != null)?.truthPixels;
-    md += `\n## ${k}\n\n${scored != null ? `Truth scored on ${(scored * 100).toFixed(1)}% of the frame (truth mask).\n\n` : ''}| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit |${hasTruth ? ' truth MAE | truth mass ratio | truth false shadow | truth false lit |' : ''}\n`;
-    md += `|---|---|---|---|---|---|---|---|${hasTruth ? '---|---|---|---|' : ''}\n`;
+    md += `\n## ${k}\n\n${scored != null ? `Truth scored on ${(scored * 100).toFixed(1)}% of the frame (truth mask).\n\n` : ''}| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit |${hasTruth ? ' truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |' : ''}\n`;
+    md += `|---|---|---|---|---|---|---|---|${hasTruth ? '---|---|---|---|---|' : ''}\n`;
     for (const r of rows) {
         const c = r.vsRef ?? {};
         const t = r.vsTruth ?? {};
         md += `| ${r.label} | ${f(r.mass, 1)} | ${f(r.area, 1)} | ${r.ref ? r.ref.split('__')[1] : ''} | ${f(c.mae)} | ${f(c.massRatio, 2)} | ${pct(c.falseShadow)} | ${pct(c.falseLit)} |`;
-        if (hasTruth) md += ` ${f(t.mae)} | ${f(t.massRatio, 2)} | ${pct(t.falseShadow)} | ${pct(t.falseLit)} |`;
+        if (hasTruth) md += ` ${f(t.mae)} | ${f(t.err, 2)} | ${f(t.massRatio, 2)} | ${pct(t.falseShadow)} | ${pct(t.falseLit)} |`;
         md += '\n';
     }
 }
