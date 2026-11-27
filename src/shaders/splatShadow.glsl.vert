@@ -14,6 +14,11 @@
 //   0 = off (unmodified splat)
 //   1 = per-Gaussian: visibility averaged over uSamples points on the Gaussian (1, 5 or 9)
 //   2 = debug: green = lit, red = shadowed, blue = outside the light frustum (center sample only)
+//   3 = per-fragment: this shader only passes per-Gaussian data on (center, normal, radius, cull
+//       flag); the lookup runs per pixel in splatShadow.glsl.frag
+//   4 = per-pixel: splat left unmodified; a full-screen pass (screenShadow.glsl.*) darkens it using
+//       a splat depth texture rendered by a second camera
+// The cull flag (maybeShadowed) also skips the per-Gaussian lookups, with uCull = 1.
 // uVisView = 1 replaces the splat colour with its shadow factor, so the framebuffer holds the
 // alpha-blended visibility sum_i T_i a_i v_i instead of colour. Used for error measurement.
 
@@ -25,6 +30,20 @@ uniform float uSamples;      // 1, 5 or 9
 uniform float uSampleSigma;  // sample offset in units of the Gaussian's std-dev
 uniform float uVisView;
 uniform float uStencil;      // 0 = ring (equal weights), 1 = Gauss-Hermite (density weighted)
+// Culling (uCull = 1): skip all lookups for Gaussians that cannot be shadowed. The CPU sends the
+// casters' bounds in light space: uCasterRect = (minU, minV, maxU, maxV) in shadow-map uv and
+// uCasterMinZ = the casters' nearest normalized light depth. uLightUvPerM / uLightZPerM convert
+// metres into those units (the light camera is orthographic, so both are constants).
+uniform float uCull;
+uniform vec4 uCasterRect;
+uniform float uCasterMinZ;
+uniform float uLightUvPerM;
+uniform float uLightZPerM;
+
+// Every lookup point of every method stays within this many std-devs of the center: the
+// per-Gaussian stencil reaches 2 sigma, the rendered quad ~2.8 sigma, and (b) is clamped to 3 sigma.
+// 3.5 leaves a margin for perspective in the per-fragment estimates.
+const float CULL_SIGMAS = 3.5;
 
 vec4 gRotation = vec4(0.0, 0.0, 0.0, 1.0);  // xyzw
 vec3 gScale = vec3(0.0);
@@ -45,6 +64,32 @@ vec3 quatRotate(vec4 q, vec3 v) {
 float vis(vec3 p) {
     bool inside;
     return lightVisibility(p, inside);
+}
+
+float maxScale() {
+    return max(gScale.x, max(gScale.y, gScale.z));
+}
+
+// unit normal of a flat Gaussian: its shortest axis, rotated to world space
+vec3 shortestAxis() {
+    vec3 ax = gScale.x <= gScale.y && gScale.x <= gScale.z ? vec3(1.0, 0.0, 0.0)
+            : (gScale.y <= gScale.z ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0));
+    return normalize(quatRotate(gRotation, ax));
+}
+
+// Conservative: false only if no point within radius r of the center can be behind a caster.
+// The caster rect is grown by r plus the PCF kernel, and compared as a square, so it can only
+// over-include. Gaussians that pass still run the exact test.
+bool maybeShadowed(vec3 center, float r) {
+    if (uCull < 0.5) {
+        return true;
+    }
+    vec4 clip = uLightViewProj * vec4(center, 1.0);
+    vec3 coord = (clip.xyz / clip.w) * 0.5 + 0.5;
+    float grow = r * uLightUvPerM + (uPcfRadius + 1.0) * uLightTexel;
+    bool overlap = all(greaterThanEqual(coord.xy, uCasterRect.xy - grow)) && all(lessThanEqual(coord.xy, uCasterRect.zw + grow));
+    bool behind = coord.z + r * uLightZPerM > uCasterMinZ;
+    return overlap && behind;
 }
 
 // Average visibility over a small stencil on the Gaussian's two largest axes.
@@ -96,7 +141,25 @@ float perGaussianVisibility(vec3 center) {
 }
 
 void modifySplatColor(vec3 center, inout vec4 clr) {
-    if (uShadowMode < 0.5) {
+    // per-Gaussian data for the fragment shader (splatShadow.glsl.frag). Written in every mode so
+    // the varyings are always defined; per-fragment (mode 3) and the splat depth pass read them.
+    float r = CULL_SIGMAS * maxScale();
+    bool maybe = maybeShadowed(center, r);
+    setShadowCenter(center);
+    setShadowNormal(shortestAxis());
+    setShadowRadius(3.0 * maxScale());
+    setShadowFlag(maybe ? 1.0 : 0.0);
+
+    if (abs(uShadowMode - 3.0) < 0.5) {
+        // per-fragment: the lookup happens per pixel in the fragment shader
+        if (uVisView > 0.5) {
+            clr.rgb = vec3(1.0);
+        }
+        return;
+    }
+
+    // 0 = off, 4 = per-pixel (the full-screen pass darkens the frame afterwards, like a catcher)
+    if (uShadowMode < 0.5 || uShadowMode > 3.5) {
         if (uVisView > 0.5) {
             clr.rgb = vec3(1.0);   // no direct shadow: fully lit (the catcher may still darken it)
         }
@@ -111,7 +174,7 @@ void modifySplatColor(vec3 center, inout vec4 clr) {
         return;
     }
 
-    float shade = mix(1.0 - uShadowIntensity, 1.0, perGaussianVisibility(center));
+    float shade = mix(1.0 - uShadowIntensity, 1.0, maybe ? perGaussianVisibility(center) : 1.0);
     if (uVisView > 0.5) {
         clr.rgb = vec3(shade);
     } else {

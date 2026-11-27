@@ -1,0 +1,404 @@
+{
+  "meta": {
+    "date": "2026-11-27",
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Pro, Unspecified Version)",
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    },
+    "rounds": 3,
+    "samplesPerRound": 60
+  },
+  "results": [
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "none",
+      "n": 180,
+      "median": 8.508124,
+      "p10": 8.191416,
+      "p90": 11.433748999999999,
+      "overNone": 0
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "engineCatcher",
+      "n": 180,
+      "median": 8.651958,
+      "p10": 8.212666,
+      "p90": 10.44975,
+      "overNone": 0.14383400000000002
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "ourCatcher",
+      "n": 180,
+      "median": 8.469125,
+      "p10": 8.248332999999999,
+      "p90": 10.60225,
+      "overNone": -0.03899900000000045
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perGaussian-k1",
+      "n": 180,
+      "median": 8.928708,
+      "p10": 8.737874,
+      "p90": 12.240958,
+      "overNone": 0.42058399999999985
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perGaussian-k9-gh",
+      "n": 180,
+      "median": 15.672374,
+      "p10": 15.558207999999999,
+      "p90": 15.948125,
+      "overNone": 7.164249999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perGaussian-k9-gh-nocull",
+      "n": 180,
+      "median": 29.315125,
+      "p10": 29.185874,
+      "p90": 36.889333,
+      "overNone": 20.807001
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perFragment-a",
+      "n": 180,
+      "median": 13.881708,
+      "p10": 13.657124999999999,
+      "p90": 14.629999999999999,
+      "overNone": 5.373583999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perFragment-a-nocull",
+      "n": 180,
+      "median": 52.007416,
+      "p10": 51.489874,
+      "p90": 54.401165999999996,
+      "overNone": 43.499292
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perFragment-a-pcf0",
+      "n": 180,
+      "median": 13.101916,
+      "p10": 12.904416,
+      "p90": 13.510373999999999,
+      "overNone": 4.593791999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perFragment-a-nocull-pcf0",
+      "n": 180,
+      "median": 47.172,
+      "p10": 46.55775,
+      "p90": 52.505083,
+      "overNone": 38.663875999999995
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perFragment-b",
+      "n": 180,
+      "median": 14.057041,
+      "p10": 13.794125,
+      "p90": 14.857249,
+      "overNone": 5.548916999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perPixel-front-b",
+      "n": 180,
+      "median": 14.831999,
+      "p10": 14.696999,
+      "p90": 15.973624999999998,
+      "overNone": 6.323874999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "openFloor",
+      "method": "perPixel-front-b-pcf0",
+      "n": 180,
+      "median": 14.752958,
+      "p10": 14.647998999999999,
+      "p90": 15.229749,
+      "overNone": 6.244833999999999
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "none",
+      "n": 180,
+      "median": 11.678166,
+      "p10": 11.563875,
+      "p90": 11.794708,
+      "overNone": 0
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "engineCatcher",
+      "n": 180,
+      "median": 11.7235,
+      "p10": 11.606124999999999,
+      "p90": 11.853290999999999,
+      "overNone": 0.04533400000000043
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "ourCatcher",
+      "n": 180,
+      "median": 11.772333,
+      "p10": 11.643333,
+      "p90": 11.916333,
+      "overNone": 0.09416700000000056
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perGaussian-k1",
+      "n": 180,
+      "median": 11.901124,
+      "p10": 11.763375,
+      "p90": 12.054291,
+      "overNone": 0.2229580000000002
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perGaussian-k9-gh",
+      "n": 180,
+      "median": 26.789375,
+      "p10": 25.490125,
+      "p90": 27.007040999999997,
+      "overNone": 15.111209
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perGaussian-k9-gh-nocull",
+      "n": 180,
+      "median": 31.731999,
+      "p10": 31.510499,
+      "p90": 32.033249,
+      "overNone": 20.053832999999997
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perFragment-a",
+      "n": 180,
+      "median": 34.191749,
+      "p10": 33.861499,
+      "p90": 34.645123999999996,
+      "overNone": 22.513583000000004
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perFragment-a-nocull",
+      "n": 180,
+      "median": 66.496625,
+      "p10": 65.983375,
+      "p90": 68.61225,
+      "overNone": 54.818459
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perFragment-a-pcf0",
+      "n": 180,
+      "median": 32.317665999999996,
+      "p10": 32.095957999999996,
+      "p90": 32.728125,
+      "overNone": 20.639499999999998
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perFragment-a-nocull-pcf0",
+      "n": 180,
+      "median": 60.687999999999995,
+      "p10": 60.182123999999995,
+      "p90": 63.207124,
+      "overNone": 49.009834
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perFragment-b",
+      "n": 180,
+      "median": 34.626875,
+      "p10": 34.313874999999996,
+      "p90": 34.979999,
+      "overNone": 22.948709
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perPixel-front-b",
+      "n": 180,
+      "median": 39.909624,
+      "p10": 39.708791,
+      "p90": 40.148165999999996,
+      "overNone": 28.231458000000003
+    },
+    {
+      "scene": "apartment",
+      "preset": "table",
+      "method": "perPixel-front-b-pcf0",
+      "n": 180,
+      "median": 39.917415999999996,
+      "p10": 39.700748999999995,
+      "p90": 40.117708,
+      "overNone": 28.23925
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "none",
+      "n": 180,
+      "median": 7.083915999999999,
+      "p10": 6.433374,
+      "p90": 11.328666,
+      "overNone": 0
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "engineCatcher",
+      "n": 180,
+      "median": 8.344583,
+      "p10": 6.5690409999999995,
+      "p90": 12.246749999999999,
+      "overNone": 1.2606670000000006
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "ourCatcher",
+      "n": 180,
+      "median": 8.035041,
+      "p10": 6.6860409999999995,
+      "p90": 11.747207999999999,
+      "overNone": 0.9511250000000002
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perGaussian-k1",
+      "n": 180,
+      "median": 9.493915999999999,
+      "p10": 9.197708,
+      "p90": 11.415415999999999,
+      "overNone": 2.4099999999999993
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perGaussian-k9-gh",
+      "n": 180,
+      "median": 39.552208,
+      "p10": 39.216457999999996,
+      "p90": 60.044124999999994,
+      "overNone": 32.468292
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perGaussian-k9-gh-nocull",
+      "n": 180,
+      "median": 40.167583,
+      "p10": 39.723124,
+      "p90": 57.45325,
+      "overNone": 33.083667
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perFragment-a",
+      "n": 180,
+      "median": 14.855124,
+      "p10": 13.912374999999999,
+      "p90": 24.82825,
+      "overNone": 7.771208000000001
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perFragment-a-nocull",
+      "n": 180,
+      "median": 14.027125,
+      "p10": 13.878623999999999,
+      "p90": 14.911957999999998,
+      "overNone": 6.943209
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perFragment-a-pcf0",
+      "n": 180,
+      "median": 13.620624,
+      "p10": 12.796291,
+      "p90": 13.792124999999999,
+      "overNone": 6.536708
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perFragment-a-nocull-pcf0",
+      "n": 180,
+      "median": 13.575498999999999,
+      "p10": 12.772499999999999,
+      "p90": 13.747874999999999,
+      "overNone": 6.491582999999999
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perFragment-b",
+      "n": 180,
+      "median": 15.361374999999999,
+      "p10": 14.370916,
+      "p90": 15.495749,
+      "overNone": 8.277459
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perPixel-front-b",
+      "n": 180,
+      "median": 11.724333,
+      "p10": 11.409583,
+      "p90": 14.313499,
+      "overNone": 4.640417
+    },
+    {
+      "scene": "bicycle",
+      "preset": "overhead",
+      "method": "perPixel-front-b-pcf0",
+      "n": 180,
+      "median": 11.572123999999999,
+      "p10": 11.323915999999999,
+      "p90": 11.939874999999999,
+      "overNone": 4.488207999999999
+    }
+  ]
+}

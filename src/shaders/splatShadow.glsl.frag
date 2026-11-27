@@ -1,0 +1,106 @@
+// gsplatModifyPS override for the splat fragment shader (gsplatPS). It runs once per covered pixel
+// per Gaussian, after the Gaussian's alpha is known and before the premultiplied colour is written:
+//     vec4 fragColor = vec4(gaussianColor.xyz, alpha);
+//     modifySplatColor(gaussianUV, fragColor);
+//     gl_FragColor = vec4(fragColor.xyz * fragColor.a, fragColor.a);
+//
+// Per-Gaussian data comes from the vertex shader through flat user varyings
+// (app.scene.gsplat.varyings, see main.js): getShadowCenter() world center, getShadowNormal() unit
+// shortest axis, getShadowRadius() 3 sigma along the longest axis, getShadowFlag() 0 = the cull test
+// proved this Gaussian cannot be shadowed.
+//
+// The same shader serves two cameras, told apart by uSplatPass (set per camera through the device
+// scope in main.js, NOT a material parameter):
+//   uSplatPass = 0  main camera. Per-fragment shadows when uShadowMode = 3: every pixel of every
+//                   Gaussian estimates its own 3D point and looks THAT up in the light depth map.
+//   uSplatPass = 1  splat depth camera, for per-pixel shadows (uShadowMode = 4). Writes the ray
+//                   distance of the surface instead of colour; screenShadow.glsl.frag reads it.
+//
+// uPosEstimate (per-fragment) picks the 3D point on the pixel's camera ray:
+//   0 = (a) at the same view depth as the Gaussian's center
+//   1 = (b) where the ray crosses the plane through the center spanned by the two longest axes,
+//           falling back to (a) when the crossing lies more than 3 sigma from the center (rays
+//           nearly parallel to the plane)
+//   9 = check: ray / catcher-plane intersection (y = uGroundY). Not a method (it needs the proxy
+//       plane), but on open floor it must reproduce Catcher (ours), which validates the ray
+//       reconstruction independently of any position estimate.
+//
+// lightVisibility() and its uniforms come from shadowCommon.glsl, which main.js prepends.
+uniform float uShadowMode;
+uniform float uShadowIntensity;
+uniform float uPosEstimate;
+uniform float uSplatPass;
+uniform float uDepthMode;      // splat depth pass: 0 = front-most Gaussian with alpha >= uDepthAlpha, 1 = opacity-weighted mean
+uniform float uDepthAlpha;
+uniform mat4 uCamInvViewProj;  // inverse of the main camera's view-projection
+uniform vec3 uCamPos;          // main camera position, world space
+uniform vec3 uCamFwd;          // main camera forward (-Z), world space, unit length
+uniform vec2 uViewport;        // render target size in pixels
+uniform float uGroundY;        // catcher plane height (check estimate only)
+
+// world-space direction of the camera ray through this pixel
+vec3 pixelRayDir() {
+    vec2 ndc = gl_FragCoord.xy / uViewport * 2.0 - 1.0;
+    vec4 w = uCamInvViewProj * vec4(ndc, 0.0, 1.0);   // any NDC depth gives a point on the ray
+    return normalize(w.xyz / w.w - uCamPos);
+}
+
+// (a): distance along the (unit) ray to the point whose view depth equals the center's. Exact for a
+// Gaussian facing the camera; on a surface seen at an angle it lies on a plane parallel to the
+// image, not on the surface.
+float rayDistAtCenterDepth(vec3 center, vec3 dir) {
+    return dot(center - uCamPos, uCamFwd) / dot(dir, uCamFwd);
+}
+
+// (b): distance along the ray to the Gaussian's own plane, or (a) if that misses the Gaussian
+float rayDistOnGaussianPlane(vec3 center, vec3 normal, float radius, vec3 dir) {
+    float ta = rayDistAtCenterDepth(center, dir);
+    float dn = dot(dir, normal);
+    if (abs(dn) < 1e-4) {
+        return ta;
+    }
+    float t = dot(center - uCamPos, normal) / dn;
+    return (t > 0.0 && distance(uCamPos + t * dir, center) <= radius) ? t : ta;
+}
+
+// ray distance of this fragment's 3D point, by uPosEstimate (shared by both passes)
+float estimateRayDist(vec3 dir) {
+    if (uPosEstimate > 8.5) {
+        return (uGroundY - uCamPos.y) / dir.y;
+    }
+    if (uPosEstimate > 0.5) {
+        return rayDistOnGaussianPlane(getShadowCenter(), getShadowNormal(), getShadowRadius(), dir);
+    }
+    return rayDistAtCenterDepth(getShadowCenter(), dir);
+}
+
+void modifySplatColor(vec2 gaussianUV, inout vec4 color) {
+    if (uSplatPass > 0.5) {
+        // Splat depth pass: t of this fragment's point, by the same uPosEstimate as per-fragment.
+        //   front: alpha = 1 and MIN blending (set on this camera's material in main.js), so the
+        //          nearest fragment with alpha >= uDepthAlpha wins whatever the draw order.
+        //   mean:  true alpha, premultiplied blending over the back-to-front sort, accumulating
+        //          (sum T_i a_i t_i, sum T_i a_i); the reader divides r by a.
+        float t = estimateRayDist(pixelRayDir());
+        if (uDepthMode < 0.5) {
+            if (color.a < uDepthAlpha) {
+                discard;
+            }
+            color = vec4(t, 0.0, 0.0, 1.0);
+        } else {
+            color = vec4(t, 0.0, 0.0, color.a);
+        }
+        return;
+    }
+
+    // the cull flag assumes the point stays within a few sigma of the center: true for (a) and (b),
+    // not for the plane check, which can land anywhere along the ray
+    if (abs(uShadowMode - 3.0) > 0.5 || (getShadowFlag() < 0.5 && uPosEstimate < 8.5)) {
+        return;
+    }
+    vec3 dir = pixelRayDir();
+    bool inside;
+    float v = lightVisibility(uCamPos + estimateRayDist(dir) * dir, inside);
+    // in the visibility view the vertex shader already set rgb = 1, so this leaves the shadow factor
+    color.rgb *= mix(1.0 - uShadowIntensity, 1.0, v);
+}

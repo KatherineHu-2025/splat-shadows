@@ -32,7 +32,7 @@ if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
 // Experiment design. Every job is one frame. `ref` names the job its error is measured against.
 // ---------------------------------------------------------------------------------------------
 const FLOOR_Y = { apartment: -0.03, bicycle: 0 };
-const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6 };
+const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1 };
 const PRESETS = { apartment: ['occluded', 'openFloor', 'contact', 'table'], bicycle: ['overhead'] };
 const SWEEP_PRESETS = ['openFloor', 'contact', 'table']; // knob sweeps run on these
 const DEFAULT_RES = 2048;
@@ -58,7 +58,16 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
             ourCatcher: { mode: 'ourCatcher' },
             'perGaussian-k1': { mode: 'perGaussian' },
             'perGaussian-k9-gh': { mode: 'perGaussian', samples: 9, stencil: 1 },
-            'perGaussian-k1-md0.5': { mode: 'perGaussian', maxDist: 0.5 }
+            'perGaussian-k1-md0.5': { mode: 'perGaussian', maxDist: 0.5 },
+            'perFragment-a': { mode: 'perFragment', posEstimate: 0 },
+            'perFragment-a-md0.5': { mode: 'perFragment', posEstimate: 0, maxDist: 0.5 },
+            'perFragment-b': { mode: 'perFragment', posEstimate: 1 },
+            'perPixel-front-a': { mode: 'perPixel', depthMode: 0, depthAlpha: 0.05, posEstimate: 0 },
+            'perPixel-front-b': { mode: 'perPixel', depthMode: 0, depthAlpha: 0.05, posEstimate: 1 },
+            'perPixel-mean-b': { mode: 'perPixel', depthMode: 1, posEstimate: 1 },
+            // validation only: the ray hits the catcher plane; must match ourCatcher on open floor
+            'perFragment-checkPlane': { mode: 'perFragment', posEstimate: 9 },
+            'perPixel-checkPlane': { mode: 'perPixel', depthMode: 0, posEstimate: 9 }
         };
         for (const [label, cfg] of Object.entries(methods)) add(scene, preset, 'methods', label, cfg, { views: ['color', 'vis'] });
         add(scene, preset, 'methods', 'debug', { mode: 'debug' }, { views: ['color'] });
@@ -102,6 +111,22 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
         for (const dy of [-0.2, -0.1, -0.05, 0, 0.05, 0.1]) {
             const gy = Math.round((FLOOR_Y[scene] + dy) * 1000) / 1000;
             add(scene, preset, 'catcherShift', `dy${dy}`, { mode: 'ourCatcher', groundY: gy }, { ref: dy !== 0 ? 'catcherShift__dy0' : null });
+        }
+
+        // 8. Per-pixel front-most threshold tau. Reference: tau = 0.05, the best vs truth (and truth on the floor presets).
+        for (const da of [0.01, 0.02, 0.05, 0.1, 0.3, 0.5]) {
+            add(scene, preset, 'depthAlpha', `front-b-da${da}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthAlpha: da },
+                { ref: da !== 0.05 ? 'depthAlpha__front-b-da0.05' : null });
+        }
+
+        // 9. Culling must not change the image: each nocull frame vs the same setting with culling.
+        for (const [label, cfg] of Object.entries({
+            'perGaussian-k9-gh': { mode: 'perGaussian', samples: 9, stencil: 1 },
+            'perFragment-a': { mode: 'perFragment', posEstimate: 0 },
+            'perFragment-b': { mode: 'perFragment', posEstimate: 1 }
+        })) {
+            add(scene, preset, 'cull', label, { ...cfg, cull: 1 });
+            add(scene, preset, 'cull', `${label}-nocull`, { ...cfg, cull: 0 }, { ref: `cull__${label}` });
         }
 
         // 7. Max shadow distance (receiver-occlusion stand-in). Reference: unbounded column.

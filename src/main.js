@@ -2,20 +2,34 @@ import {
     Application,
     Asset,
     AssetListLoader,
+    BLENDEQUATION_MAX,
+    BLENDEQUATION_MIN,
+    BLENDMODE_ONE,
     BLEND_MULTIPLICATIVE,
+    BLEND_PREMULTIPLIED,
+    BlendState,
     CULLFACE_NONE,
     Color,
     Entity,
+    ADDRESS_CLAMP_TO_EDGE,
     FILLMODE_FILL_WINDOW,
+    FILTER_NEAREST,
+    GAMMA_NONE,
     LAYERID_WORLD,
+    Layer,
+    Mat4,
     Mouse,
+    PIXELFORMAT_RGBA16F,
     RESOLUTION_AUTO,
+    RenderTarget,
     SEMANTIC_POSITION,
     SHADOW_PCF3_32F,
     ShaderMaterial,
     StandardMaterial,
+    Texture,
     TONEMAP_ACES,
     TONEMAP_LINEAR,
+    TYPE_FLOAT32,
     TouchDevice,
     Vec2,
     Vec3,
@@ -27,8 +41,11 @@ import { ShadowCatcher } from 'playcanvas/scripts/esm/shadow-catcher.mjs';
 import { LightDepth } from './lightDepth.js';
 import shadowCommonGLSL from './shaders/shadowCommon.glsl?raw';
 import splatShadowVS from './shaders/splatShadow.glsl.vert?raw';
+import splatShadowPS from './shaders/splatShadow.glsl.frag?raw';
 import catcherVS from './shaders/catcher.glsl.vert?raw';
 import catcherFS from './shaders/catcher.glsl.frag?raw';
+import screenShadowVS from './shaders/screenShadow.glsl.vert?raw';
+import screenShadowFS from './shaders/screenShadow.glsl.frag?raw';
 
 // ---------------------------------------------------------------------------------------------
 // App / device. Forced to WebGL2 so a single GLSL shader chunk is enough for now.
@@ -109,9 +126,12 @@ app.scene.ambientLight = new Color(0.35, 0.35, 0.4);
 
 // ---------------------------------------------------------------------------------------------
 // Splat scene. castShadows stays false: only virtual objects go into any shadow map.
+// It is also on the SplatDepth layer, which only the splat depth camera (per-pixel mode) renders.
 // ---------------------------------------------------------------------------------------------
+const splatDepthLayer = new Layer({ name: 'SplatDepth' });
+app.scene.layers.push(splatDepthLayer);
 const splat = new Entity('Splat');
-splat.addComponent('gsplat', { asset: assets.scene, castShadows: false });
+splat.addComponent('gsplat', { asset: assets.scene, castShadows: false, layers: [LAYERID_WORLD, splatDepthLayer.id] });
 splat.setLocalPosition(...sceneCfg.position);
 splat.setLocalEulerAngles(...sceneCfg.euler);
 splat.setLocalScale(sceneCfg.scale, sceneCfg.scale, sceneCfg.scale);
@@ -129,6 +149,58 @@ const cameraControls = camera.script.create(CameraControls, {
     properties: { enableFly: true, focusPoint: new Vec3(...firstPreset.focus), zoomRange: new Vec2(0.3, 15) }
 });
 app.root.addChild(camera);
+
+// Splat depth camera (per-pixel mode only). A child of the main camera with the same projection,
+// so it sees the same pixels and the engine gives it the same back-to-front sort. It renders only
+// the SplatDepth layer into an RGBA16F target, with the splat shader switched to its depth output
+// (uSplatPass = 1, set per camera below). Resized with the canvas in the update loop.
+const makeSplatDepthTarget = (w, h) => new RenderTarget({
+    name: 'SplatDepthRT',
+    colorBuffer: new Texture(device, {
+        name: 'SplatDepth', width: w, height: h, format: PIXELFORMAT_RGBA16F, mipmaps: false,
+        minFilter: FILTER_NEAREST, magFilter: FILTER_NEAREST, addressU: ADDRESS_CLAMP_TO_EDGE, addressV: ADDRESS_CLAMP_TO_EDGE
+    }),
+    depth: false
+});
+const depthCam = new Entity('SplatDepthCamera');
+depthCam.addComponent('camera', {
+    fov: camera.camera.fov,
+    nearClip: camera.camera.nearClip,
+    farClip: camera.camera.farClip,
+    layers: [splatDepthLayer.id],
+    renderTarget: makeSplatDepthTarget(device.width, device.height),
+    priority: -5, // after the light depth camera (-10), before the main camera (0)
+    clearColor: new Color(0, 0, 0, 0),
+    toneMapping: TONEMAP_LINEAR,
+    gammaCorrection: GAMMA_NONE
+});
+depthCam.enabled = false;
+camera.addChild(depthCam);
+// uSplatPass tells the shared splat shader which camera is drawing. It goes through the device
+// scope, not the material: material parameters would be the same for both cameras.
+const splatPassUniform = device.scope.resolve('uSplatPass');
+splatPassUniform.setValue(0);
+app.scene.on('prerender:layer', (cam) => splatPassUniform.setValue(cam === depthCam.camera ? 1 : 0));
+// Blend state of the depth camera's splat material. Each camera gets its own splat renderer, whose
+// material copies parameters and chunks from app.scene.gsplat.material but keeps its own blend
+// state, so this changes the depth pass only. 'front' should not depend on the per-camera CPU sort,
+// which runs asynchronously on a worker and can lag the camera, so it uses MIN on colour (nearest
+// ray distance wins, target cleared to FAR) and MAX on alpha (1 where anything was written).
+// 'mean' needs the back-to-front sort and keeps premultiplied blending.
+const DEPTH_FAR = 60000; // < RGBA16F max (65504)
+const depthBlendFront = new BlendState(true, BLENDEQUATION_MIN, BLENDMODE_ONE, BLENDMODE_ONE, BLENDEQUATION_MAX, BLENDMODE_ONE, BLENDMODE_ONE);
+const depthSplatMaterial = () => app.renderer.gsplatDirector?.camerasMap.get(depthCam.camera.camera)
+    ?.layersMap.get(splatDepthLayer)?.gsplatManager?.renderer?.material ?? null;
+const syncDepthPassBlend = (front) => {
+    const mat = depthSplatMaterial();
+    if (!mat) return; // created on the first frame the depth camera renders
+    if (front && mat.blendState.attachment0 !== depthBlendFront.attachment0) {
+        mat.blendState = depthBlendFront;
+    } else if (!front && mat.blendType !== BLEND_PREMULTIPLIED) {
+        mat.blendType = BLEND_PREMULTIPLIED;
+    }
+    depthCam.camera.clearColor = front ? new Color(DEPTH_FAR, 0, 0, 0) : new Color(0, 0, 0, 0);
+};
 
 // ---------------------------------------------------------------------------------------------
 // Light. The engine light drives the engine catcher (as-shipped baseline) and lights casters.
@@ -208,10 +280,39 @@ ourCatcher.render.meshInstances.forEach((mi) => { mi.drawBucket = 0; });
 app.root.addChild(ourCatcher);
 
 // ---------------------------------------------------------------------------------------------
-// Direct methods: custom gsplatModifyVS on the scene-wide splat material.
+// Per-pixel (estimate d): full-screen pass over the splat depth texture. Same multiply blend and
+// draw bucket as our catcher; its "mesh" is the splat's own depth. Frustum culling is off because
+// the vertex shader ignores the transform.
 // ---------------------------------------------------------------------------------------------
+const screenShadowMat = new ShaderMaterial({
+    uniqueName: 'ScreenShadow',
+    vertexGLSL: screenShadowVS,
+    fragmentGLSL: `${shadowCommonGLSL}\n${screenShadowFS}`,
+    attributes: { vertex_position: SEMANTIC_POSITION }
+});
+screenShadowMat.blendType = BLEND_MULTIPLICATIVE;
+screenShadowMat.depthWrite = false;
+screenShadowMat.cull = CULLFACE_NONE;
+screenShadowMat.update();
+const screenShadow = new Entity('ScreenShadow');
+screenShadow.addComponent('render', { type: 'plane', material: screenShadowMat, castShadows: false, receiveShadows: false });
+screenShadow.render.meshInstances.forEach((mi) => { mi.drawBucket = 0; mi.cull = false; });
+app.root.addChild(screenShadow);
+
+// ---------------------------------------------------------------------------------------------
+// Direct methods: custom gsplatModifyVS (per-Gaussian) and gsplatModifyPS (per-fragment) on the
+// scene-wide splat material. The flat user varying `shadowCenter` carries each Gaussian's
+// world-space center from the vertex to the fragment shader (setShadowCenter / getShadowCenter).
+// ---------------------------------------------------------------------------------------------
+app.scene.gsplat.varyings.add([
+    { name: 'shadowCenter', type: TYPE_FLOAT32, components: 3 },
+    { name: 'shadowNormal', type: TYPE_FLOAT32, components: 3 },
+    { name: 'shadowRadius', type: TYPE_FLOAT32, components: 1 },
+    { name: 'shadowFlag', type: TYPE_FLOAT32, components: 1 }
+]);
 const splatMat = app.scene.gsplat.material;
 splatMat.getShaderChunks('glsl').set('gsplatModifyVS', `${shadowCommonGLSL}\n${splatShadowVS}`);
+splatMat.getShaderChunks('glsl').set('gsplatModifyPS', `${shadowCommonGLSL}\n${splatShadowPS}`);
 splatMat.update();
 
 // ---------------------------------------------------------------------------------------------
@@ -222,13 +323,19 @@ const MODES = {
     engineCatcher: { label: 'Catcher (engine)', shader: 0, catcher: 'engine', legend: 'As-shipped baseline: PlayCanvas ShadowCatcher plane, engine shadow map.' },
     ourCatcher: { label: 'Catcher (ours)', shader: 0, catcher: 'ours', legend: 'Same plane, but our shadow map and lookup: only the receiver differs from per-Gaussian.' },
     perGaussian: { label: 'Per-Gaussian', shader: 1, catcher: null, legend: 'Lookups on each Gaussian (center, or a 5/9-point stencil), averaged into one shadow value.' },
+    perFragment: { label: 'Per-fragment', shader: 3, catcher: null, legend: 'Lookup at every pixel of every Gaussian, at a 3D point estimated on the camera ray (a: center depth, b: Gaussian plane).' },
+    perPixel: { label: 'Per-pixel (depth)', shader: 4, catcher: null, legend: 'One lookup per screen pixel at the splat surface depth from a second camera pass (d).' },
     debug: { label: 'Debug', shader: 2, catcher: null, legend: 'Per-Gaussian center visibility: green lit, red shadowed, blue outside light frustum.' }
-    // perFragment: TODO (week 3)
 };
+// per-fragment position estimates (uPosEstimate); (c) not built. 9 is the validation check (ray
+// hits the catcher plane), not a method.
+const POS_ESTIMATES = { 0: 'a', 1: 'b', 9: 'checkPlane' };
+// per-pixel surface depth (uDepthMode)
+const DEPTH_MODES = { 0: 'front', 1: 'mean' };
 const state = {
     // bias and maxDist are in metres along the light; converted to normalized light depth per frame
     mode: 'perGaussian', az: 30, el: 55, intensity: 0.6, bias: 0.08, maxDist: 0, groundY: sceneCfg.floorY,
-    animate: false, samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, visView: false
+    animate: false, samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1, visView: false
 };
 
 const modesEl = document.getElementById('modes');
@@ -244,6 +351,7 @@ function setMode(key) {
     for (const b of modesEl.children) b.classList.toggle('active', b.dataset.mode === key);
     engineCatcher.enabled = MODES[key].catcher === 'engine';
     ourCatcher.enabled = MODES[key].catcher === 'ours';
+    screenShadow.enabled = depthCam.enabled = key === 'perPixel';
     document.getElementById('legend').textContent = MODES[key].legend;
 }
 
@@ -271,6 +379,10 @@ animEl.addEventListener('change', (e) => { state.animate = e.target.checked; });
 document.getElementById('samples').addEventListener('change', (e) => { state.samples = parseInt(e.target.value, 10); });
 document.getElementById('pcf').addEventListener('change', (e) => { state.pcf = parseInt(e.target.value, 10); });
 document.getElementById('stencil').addEventListener('change', (e) => { state.stencil = parseInt(e.target.value, 10); });
+document.getElementById('posEstimate').addEventListener('change', (e) => { state.posEstimate = parseInt(e.target.value, 10); });
+document.getElementById('depthMode').addEventListener('change', (e) => { state.depthMode = parseInt(e.target.value, 10); });
+document.getElementById('depthAlpha').addEventListener('change', (e) => { state.depthAlpha = parseFloat(e.target.value); });
+document.getElementById('cull').addEventListener('change', (e) => { state.cull = e.target.checked ? 1 : 0; });
 document.getElementById('vis').addEventListener('change', (e) => setVisView(e.target.checked));
 
 // Presets
@@ -319,6 +431,9 @@ let frameCount = 0;
 const grabRequests = [];
 const configName = () => [sceneKey, state.preset, state.mode,
     state.mode === 'perGaussian' ? `k${state.samples}-${state.stencil ? 'gh' : `s${state.sampleSigma}`}` : '',
+    state.mode === 'perFragment' ? `pos${POS_ESTIMATES[state.posEstimate]}` : '',
+    state.mode === 'perPixel' ? `depth${DEPTH_MODES[state.depthMode]}${state.depthMode ? '' : state.depthAlpha}-pos${POS_ESTIMATES[state.posEstimate]}` : '',
+    state.cull ? '' : 'nocull',
     `pcf${state.pcf}`, `b${state.bias}`, state.maxDist > 0 ? `md${state.maxDist}` : '', `res${SHADOW_RES}`,
     `gy${state.groundY}`, state.visView ? 'vis' : 'color', `az${state.az}-el${state.el}`].filter(Boolean).join('_');
 document.getElementById('save').addEventListener('click', () => { saveRequested = true; });
@@ -350,11 +465,19 @@ function applyConfig(cfg) {
     for (const key of ['az', 'el', 'intensity', 'bias', 'maxDist', 'groundY', 'sampleSigma']) {
         if (cfg[key] !== undefined && cfg[key] !== null) sliders[key].set(Number(cfg[key]));
     }
-    for (const key of ['samples', 'pcf', 'stencil']) {
+    for (const key of ['samples', 'pcf', 'stencil', 'posEstimate', 'depthMode']) {
         if (cfg[key] === undefined || cfg[key] === null) continue;
         const el = document.getElementById(key);
         el.value = String(cfg[key]);
         state[key] = parseInt(el.value, 10);
+    }
+    if (cfg.depthAlpha !== undefined && cfg.depthAlpha !== null) {
+        state.depthAlpha = Number(cfg.depthAlpha);
+        document.getElementById('depthAlpha').value = String(state.depthAlpha);
+    }
+    if (cfg.cull !== undefined && cfg.cull !== null) {
+        state.cull = Number(cfg.cull) ? 1 : 0;
+        document.getElementById('cull').checked = !!state.cull;
     }
     if (cfg.vis !== undefined && cfg.vis !== null) {
         const on = cfg.vis === true || cfg.vis === 1 || cfg.vis === '1' || cfg.vis === 'true';
@@ -362,7 +485,7 @@ function applyConfig(cfg) {
         setVisView(on);
     }
 }
-const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf',
+const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf', pos: 'posEstimate', dm: 'depthMode', da: 'depthAlpha', cull: 'cull',
     bias: 'bias', maxd: 'maxDist', gy: 'groundY', az: 'az', el: 'el', int: 'intensity', vis: 'vis' };
 const queryConfig = {};
 for (const [q, key] of Object.entries(QUERY_KEYS)) if (query.has(q)) queryConfig[key] = query.get(q);
@@ -384,13 +507,44 @@ window.__capture = {
         const tick = () => (frameCount - start >= waitFrames ? resolve(configName()) : requestAnimationFrame(tick));
         tick();
     }),
-    grab: () => new Promise((resolve) => grabRequests.push(resolve))
+    grab: () => new Promise((resolve) => grabRequests.push(resolve)),
+    gpuAvailable: () => !!device.extDisjointTimerQuery,
+    // collect n GPU frame times (ms) with the current settings
+    gpuTimes: (n = 120) => new Promise((resolve) => {
+        gpuSamples = [];
+        const tick = () => {
+            if (gpuSamples.length >= n) {
+                const out = gpuSamples;
+                gpuSamples = null;
+                resolve(out);
+            } else {
+                requestAnimationFrame(tick);
+            }
+        };
+        tick();
+    })
 };
-// Frame time: median of CPU-side frame deltas. NOTE: this is capped by vsync, so it will not
-// separate the methods yet. Replace with GPU timer queries (see docs/dev-notes.md).
+// Frame time. CPU frame deltas are capped by vsync and can't separate the methods. The GPU time
+// comes from EXT_disjoint_timer_query_webgl2 through the engine's profiler. On WebGL the release
+// engine times only the whole frame ("GpuFrame"), not single passes, so a method's cost is its
+// GPU frame time minus the `none` frame's (scripts/timing.mjs). Results arrive a few frames late.
 const frameTimes = [];
+const gpuTimes = [];
+const gpuProfiler = device.gpuProfiler;
+if (gpuProfiler) gpuProfiler.enabled = true;
+let gpuSamples = null; // collecting for __capture.gpuTimes
+app.on('frameend', () => {
+    const ms = gpuProfiler?.frameTime;
+    if (ms === undefined || ms <= 0) return;
+    gpuTimes.push(ms);
+    if (gpuTimes.length > 240) gpuTimes.shift();
+    if (gpuSamples) gpuSamples.push(ms);
+});
 const statsEl = document.getElementById('stats');
 let statsTimer = 0;
+const camView = new Mat4();
+const camInvViewProj = new Mat4();
+const tmpV = new Vec3();
 
 // ---------------------------------------------------------------------------------------------
 // Per frame
@@ -444,8 +598,59 @@ app.on('update', (dt) => {
     splatMat.setParameter('uSampleSigma', state.sampleSigma);
     splatMat.setParameter('uStencil', state.stencil);
     splatMat.setParameter('uVisView', state.visView ? 1 : 0);
+    splatMat.setParameter('uPosEstimate', state.posEstimate);
+    splatMat.setParameter('uGroundY', state.groundY);
+    splatMat.setParameter('uDepthMode', state.depthMode);
+    splatMat.setParameter('uDepthAlpha', state.depthAlpha); // front: nearest Gaussian with alpha >= this
+    // cull test: casters' bounding spheres in light space (uv rect + nearest depth)
+    const lvp = lightDepth.getViewProj();
+    const uvPerM = 0.5 / lightDepth.halfExtent;
+    const zPerM = 1 / lightDepth.depthRange;
+    const rect = [Infinity, Infinity, -Infinity, -Infinity];
+    let minZ = Infinity;
+    for (const c of casters) {
+        if (!c.enabled) continue;
+        const aabb = c.render.meshInstances[0].aabb;
+        const r = aabb.halfExtents.length();
+        lvp.transformPoint(aabb.center, tmpV); // orthographic: w = 1
+        const u = tmpV.x * 0.5 + 0.5, v = tmpV.y * 0.5 + 0.5, z = tmpV.z * 0.5 + 0.5;
+        rect[0] = Math.min(rect[0], u - r * uvPerM); rect[1] = Math.min(rect[1], v - r * uvPerM);
+        rect[2] = Math.max(rect[2], u + r * uvPerM); rect[3] = Math.max(rect[3], v + r * uvPerM);
+        minZ = Math.min(minZ, z - r * zPerM);
+    }
+    if (minZ === Infinity) { rect.splice(0, 4, 2, 2, -2, -2); minZ = 2; } // no casters: empty rect
+    splatMat.setParameter('uCull', state.cull);
+    splatMat.setParameter('uCasterRect', rect);
+    splatMat.setParameter('uCasterMinZ', minZ);
+    splatMat.setParameter('uLightUvPerM', uvPerM);
+    splatMat.setParameter('uLightZPerM', zPerM);
+    // main camera, for rebuilding each pixel's ray in the per-fragment shader. App 'update' fires
+    // after script updates, so the camera controls have already moved the camera this frame.
+    camView.copy(camera.getWorldTransform()).invert();
+    camInvViewProj.mul2(camera.camera.projectionMatrix, camView).invert();
+    const cp = camera.getPosition();
+    const cf = camera.forward;
+    splatMat.setParameter('uCamInvViewProj', camInvViewProj.data);
+    splatMat.setParameter('uCamPos', [cp.x, cp.y, cp.z]);
+    splatMat.setParameter('uCamFwd', [cf.x, cf.y, cf.z]);
+    splatMat.setParameter('uViewport', [device.width, device.height]);
     // the renderer only re-copies material params when dirty (same as the engine's shadows example)
     splatMat.update();
+
+    // per-pixel: keep the splat depth target at canvas size, and feed the full-screen pass
+    if (state.mode === 'perPixel') syncDepthPassBlend(state.depthMode === 0);
+    const depthRT = depthCam.camera.renderTarget;
+    if (depthRT.width !== device.width || depthRT.height !== device.height) {
+        depthCam.camera.renderTarget = makeSplatDepthTarget(device.width, device.height);
+        depthRT.colorBuffer.destroy();
+        depthRT.destroy();
+    }
+    setShadowParams(screenShadowMat, intensity);
+    screenShadowMat.setParameter('uSplatDepth', depthCam.camera.renderTarget.colorBuffer);
+    screenShadowMat.setParameter('uCamInvViewProj', camInvViewProj.data);
+    screenShadowMat.setParameter('uCamPos', [cp.x, cp.y, cp.z]);
+    screenShadowMat.setParameter('uViewport', [device.width, device.height]);
+    screenShadowMat.update();
 
     // stats
     frameTimes.push(dt * 1000);
@@ -453,8 +658,9 @@ app.on('update', (dt) => {
     statsTimer += dt;
     if (statsTimer > 0.5) {
         statsTimer = 0;
-        const sorted = [...frameTimes].sort((a, b) => a - b);
-        statsEl.textContent = `median frame ${sorted[sorted.length >> 1].toFixed(2)} ms (vsync-capped)`;
+        const median = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
+        const cpu = `frame ${median(frameTimes).toFixed(2)} ms (vsync-capped)`;
+        statsEl.textContent = gpuTimes.length ? `GPU ${median(gpuTimes).toFixed(2)} ms · ${cpu}` : cpu;
     }
 });
 
