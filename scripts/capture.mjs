@@ -33,8 +33,11 @@ if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
 // ---------------------------------------------------------------------------------------------
 const FLOOR_Y = { apartment: -0.03, bicycle: 0 };
 const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1 };
-const PRESETS = { apartment: ['occluded', 'openFloor', 'contact', 'table'], bicycle: ['overhead'] };
+const PRESETS = { apartment: ['occluded', 'openFloor', 'openFloorB', 'contact', 'table'], bicycle: ['overhead'] };
 const SWEEP_PRESETS = ['openFloor', 'contact', 'table']; // knob sweeps run on these
+// Presets with a proxy truth (floor plane + tabletop rectangle, see proxyScene.glsl). Every vis frame
+// there is scored against truth__proxy, over the pixels truth__mask marks as proxy surface.
+const TRUTH_PRESETS = ['openFloor', 'openFloorB', 'contact', 'table'];
 const DEFAULT_RES = 2048;
 
 const jobs = [];
@@ -71,6 +74,22 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
         };
         for (const [label, cfg] of Object.entries(methods)) add(scene, preset, 'methods', label, cfg, { views: ['color', 'vis'] });
         add(scene, preset, 'methods', 'debug', { mode: 'debug' }, { views: ['color'] });
+
+        if (TRUTH_PRESETS.includes(preset)) {
+            // Proxy truth at full shadow-map resolution, and its mask. On the floor presets the
+            // proxy truth is checked against the catcher at 4096 (the previous truth): same plane,
+            // so they must agree.
+            add(scene, preset, 'truth', 'proxy', { mode: 'truth' }, {
+                res: 4096, views: ['color', 'vis'], ref: SWEEP_PRESETS.includes(preset) && preset !== 'table' ? 'res__ourCatcher-res4096' : null
+            });
+            add(scene, preset, 'truth', 'mask', { mode: 'truthMask', posEstimate: 1 });
+
+            // 8. Per-pixel front-most threshold tau. Reference: tau = 0.05, the best vs truth.
+            for (const da of [0.01, 0.02, 0.05, 0.1, 0.3, 0.5]) {
+                add(scene, preset, 'depthAlpha', `front-b-da${da}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthAlpha: da },
+                    { ref: da !== 0.05 ? 'depthAlpha__front-b-da0.05' : null });
+            }
+        }
 
         if (!SWEEP_PRESETS.includes(preset)) continue;
 
@@ -113,12 +132,6 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
             add(scene, preset, 'catcherShift', `dy${dy}`, { mode: 'ourCatcher', groundY: gy }, { ref: dy !== 0 ? 'catcherShift__dy0' : null });
         }
 
-        // 8. Per-pixel front-most threshold tau. Reference: tau = 0.05, the best vs truth (and truth on the floor presets).
-        for (const da of [0.01, 0.02, 0.05, 0.1, 0.3, 0.5]) {
-            add(scene, preset, 'depthAlpha', `front-b-da${da}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthAlpha: da },
-                { ref: da !== 0.05 ? 'depthAlpha__front-b-da0.05' : null });
-        }
-
         // 9. Culling must not change the image: each nocull frame vs the same setting with culling.
         for (const [label, cfg] of Object.entries({
             'perGaussian-k9-gh': { mode: 'perGaussian', samples: 9, stencil: 1 },
@@ -136,9 +149,9 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
     }
 }
 
-// The openFloor catcher at full resolution is our best stand-in for ground truth on a flat floor
-// (its plane IS the receiving surface there). Every openFloor vis frame is also scored against it.
-const TRUTH = { openFloor: 'res__ourCatcher-res4096__vis', contact: 'res__ourCatcher-res4096__vis' };
+// Stand-in ground truth: the proxy truth frame (it replaced "our catcher at 4096" on the floor
+// presets, which it reproduces) and the mask of pixels where its proxy is the visible surface.
+const TRUTH = Object.fromEntries(TRUTH_PRESETS.map((p) => [p, { truth: 'truth__proxy__vis', mask: 'truth__mask__vis' }]));
 
 const only = typeof args.only === 'string' ? args.only : null;
 const todo = jobs.filter((j) => !only || [j.preset, j.sweep, j.scene].includes(only) || j.id.includes(only));
@@ -192,7 +205,8 @@ try {
                 file,
                 appName: name,
                 mask: `methods__none__vis`,
-                truth: j.view === 'vis' ? (TRUTH[j.preset] ?? null) : null
+                truth: j.view === 'vis' ? (TRUTH[j.preset]?.truth ?? null) : null,
+                truthMask: j.view === 'vis' ? (TRUTH[j.preset]?.mask ?? null) : null
             });
             done++;
             process.stdout.write(`\r${done}/${todo.length}  ${j.scene}/${j.preset}/${j.id}`.padEnd(100));

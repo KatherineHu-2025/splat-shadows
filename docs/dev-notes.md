@@ -110,7 +110,7 @@ Frames: `docs/scenarios/table-vis-ourcatcher.png` vs `table-vis-pergaussian.png`
 
 Measured on Nov 11 with `scripts/capture.mjs` + `scripts/metrics.mjs`. The frames are in `docs/approx/<preset>/` and every number is in `docs/approx/metrics.md`. The default settings are k = 1, PCF 3×3, bias 0.08 m, 2048² map, no max distance.
 
-**How to read the numbers.** There is no true ground truth yet. On **open floor** and **resting on floor**, the stand-in for ground truth (*truth*) is Catcher (ours) at a 4096² shadow map: there, its plane *is* the receiving surface and nothing stands in front of it. Every other comparison is against the same method's most converged setting (*ref*).
+**How to read the numbers.** There is no true ground truth. The stand-in (*truth*) is the **proxy truth** (Nov 26, see "Proxy truth" below) on open floor, open floor (other side), resting on floor and the table; it reproduces the earlier stand-in, Catcher (ours) at 4096², on the floor presets (MAE 0.000 / 0.001). Every other comparison is against the same method's most converged setting (*ref*).
 - **MAE**: mean |v − v_ref| over pixels where either frame is shadowed.
 - **mass ratio**: total darkening relative to the reference. Below 1 is too faint, above 1 is too much.
 - **false shadow / false lit**: pixels on the wrong side of v = 0.5, as a percentage of the reference's shadowed pixels.
@@ -148,6 +148,38 @@ Too low and stray near-transparent Gaussians in front win; too high and the deep
 
 Per-pixel is the first direct method that gives **solid, full-strength** shadows: per-Gaussian and per-fragment are gray and patchy (mass ≈ 0.9 but spread out), per-pixel is black where the catcher is black, with ragged edges and short spurs. On the table it puts a solid shadow on the vase and tabletop, but **it still leaks** onto the chair under the table (mass 14.0 vs the catcher's 6.3), as expected without the first-surface map. Caveat: τ was tuned on the same open-floor frames it is scored on; resting-on-floor agrees on the same τ, but a third floor view would make that stronger.
 
+### Proxy truth: scoring the table, and a held-out floor view (Nov 26)
+
+**Truth frame** (mode `truth`, `screenShadow.glsl.frag` with `uTruth = 1`, `proxyScene.glsl`): per pixel, the camera ray is intersected with hand-measured proxies, the floor plane at `floorY` and a tabletop rectangle, and the shadow is looked up at the nearest hit (4096² map). If the tabletop lies between that point and the light, the point gets **no** virtual shadow: it is already in the table's baked shadow. So the table is an occluder, and this truth scores the leak. The tabletop was measured from the splat centers: the top layer has median y 0.702, and its 0.5–99.5% extent is x −3.56…−1.77, z 1.55…2.44 (the old picked points, x −3.1…−2.1 / z 1.6…2.0, were a small part of it).
+
+**Mask frame** (mode `truthMask`, `uTruth = 2`): the proxy is only right where it is the visible surface. The splat depth pass in `uDepthMode = 2` accumulates the opacity of fragments more than 5 cm (`PROXY_MARGIN`) in front of the proxy (premultiplied alpha composes it order-independently), and a pixel is scored only if that opacity is < 0.5. That removes vases, chairs and plants. The mask deliberately does **not** use per-pixel's front-most depth, which would hide per-pixel's own mistakes from its score. Scored share of the frame: 65.5% open floor, 57.1% other side, 66.0% resting, 44.0% table.
+
+**Held-out floor view** (`openFloorB`, same floor and casters, camera from the opposite side): τ = 0.05 is again the best (0.039; 0.02 → 0.044, 0.1 → 0.062), so the floor threshold wasn't tuned to one frame. Every method does better from this steeper view; per-pixel (0.039) is close to the catcher (0.023), per-Gaussian 0.159, per-fragment (a) 0.156.
+
+**Table, vs truth** (the first numbers there):
+
+| | MAE | mass | false shadow | false lit |
+|---|---|---|---|---|
+| catchers (engine / ours) | 0.899 / 0.938 | 0.13 / 0.02 | | 100% (wrong place) |
+| per-Gaussian k1 / k9 GH | 0.184 / 0.150 | 0.94 / 0.95 | 6.1% / 0.7% | 49% / 67% |
+| per-fragment (a) / (b) | 0.243 / **0.103** | 0.91 / 1.01 | 17.4% / 2.7% | 34.8% / 6.3% |
+| per-pixel front τ = 0.05 / 0.1 / 0.3 | 0.411 / 0.177 / **0.110** | 1.32 / 0.95 / 0.96 | 48.3% / 7.9% / 4.1% | 16.7% / 12.5% / 7.9% |
+
+An error map (red = false shadow, blue = false lit) shows where per-pixel τ = 0.05 goes wrong: the tabletop shadow is nearly right, and most of the red is **the leak** onto the visible floor under the table. Split by image region (rows < 480 = tabletop, ≥ 480 = under the table; truth has no shadow there):
+
+| | tabletop MAE | darkness under the table (px-equivalent) |
+|---|---|---|
+| per-pixel τ = 0.05 | 0.211 | 2725 |
+| per-pixel τ = 0.1 | 0.147 | 279 |
+| per-pixel τ = 0.3 | 0.109 | 9 |
+| per-fragment (b) | 0.136 | 515 |
+| per-Gaussian k1 | 0.270 | 1027 |
+| our catcher | 0.954 | 156 |
+
+Two separate findings:
+1. **The leak dominates the table error**, and per-pixel leaks the most because its shadow is solid instead of gray. At τ = 0.3 the leak happens to vanish (the front-most α ≥ 0.3 Gaussian at those pixels is something the ball's column misses); that is an accident of the scene, not a fix. The light-side first-surface map is still needed.
+2. **The best τ depends on the surface.** Even on the tabletop alone, τ = 0.3 beats 0.05. The tile floor is drawn by a faint top layer over opaque sub-surface Gaussians, so it needs a low τ; the wooden tabletop is opaque from its first Gaussian, and a low τ lets faint stray Gaussians above it win. A single global opacity threshold doesn't define "the surface" for every material. That is a limitation to report, and the light-side pass will face the same choice.
+
 ### GPU timing (Nov 26, `docs/timing/timing.md`)
 
 1280×800, M2 Pro, 2048² map, PCF 3×3 unless noted, culling on unless noted. Cost over `none` (median GPU frame ms, 3 interleaved rounds × 60 frames, a fresh browser per preset):
@@ -178,7 +210,7 @@ Bicycle note: `bicycle.sog` is the segmented bike with no ground, so the bike is
 ## Next steps, in order
 
 1. ~~**Per-fragment.**~~ Done: (a), (b), plus per-pixel (d), which is the best direct method so far. (c), peak density t\* = (μ−o)ᵀΣ⁻¹d / (dᵀΣ⁻¹d), is not built; after (b) failed for the same reason (deep opaque Gaussians), it is unlikely to help per-fragment, but it could replace (b) inside per-pixel.
-2. **Splat first-surface map from the light** (fix for issue A). Per-pixel's table shadow is solid on the tabletop but still leaks onto the chair under it. The light-side version of the splat depth pass already exists: point a second depth camera along the light (orthographic, same frustum as `LightDepth`) with the same MIN-blend front-most pass and τ, and shadow only when `occ < ref <= firstSurface + tol`. The per-camera material and blend override carry over directly.
+2. **Splat first-surface map from the light** (fix for issue A). Per-pixel's table shadow is solid on the tabletop but still leaks onto the floor and chair under it; the proxy truth now scores that (see "Proxy truth"). The light-side version of the splat depth pass already exists: point a second depth camera along the light (orthographic, same frustum as `LightDepth`) with the same MIN-blend front-most pass and τ, and shadow only when `occ < ref <= firstSurface + tol`. The per-camera material and blend override carry over directly.
 3. **Per-pixel cost.** Render the splat depth pass at half resolution (and check what it does to the edges), and measure the second sort's CPU cost, which GPU timing doesn't see.
 4. ~~**Center-height histogram.**~~ Done for open floor (see "Where the receiver point goes wrong"): floor at −0.04, 25% sub-surface. Still worth repeating under the contact shadow.
 5. ~~**GPU timing check.**~~ Done: `scripts/timing.mjs`. Remember the 4× per-corner cost (issue D) when reading the per-Gaussian numbers.

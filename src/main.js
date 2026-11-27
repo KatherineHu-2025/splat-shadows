@@ -40,6 +40,7 @@ import { ShadowCatcher } from 'playcanvas/scripts/esm/shadow-catcher.mjs';
 
 import { LightDepth } from './lightDepth.js';
 import shadowCommonGLSL from './shaders/shadowCommon.glsl?raw';
+import proxySceneGLSL from './shaders/proxyScene.glsl?raw';
 import splatShadowVS from './shaders/splatShadow.glsl.vert?raw';
 import splatShadowPS from './shaders/splatShadow.glsl.frag?raw';
 import catcherVS from './shaders/catcher.glsl.vert?raw';
@@ -68,13 +69,16 @@ window.addEventListener('resize', () => app.resizeCanvas());
 //   position/euler/scale: splat transform
 //   floorY: measured floor height (from splat centers), used for the catcher plane
 //   anchor: centre of the light-depth frustum
-//   presets: test scenarios, positions in world space. Picked points in this scene:
-//            open floor y ~ -0.03 around (-1.4, 2.6); tabletop y ~ 0.71, x -2.1..-3.1, z 1.6..2.0
+//   proxy: hand-measured geometry for the stand-in ground truth (proxyScene.glsl). The tabletop
+//          is the 0.5-99.5% extent of the splat centers in its top layer (median y 0.702); the
+//          floor centers peak at y -0.04 (floorY -0.03 is ~1 cm high). See docs/dev-notes.md.
+//   presets: test scenarios, positions in world space
 // ---------------------------------------------------------------------------------------------
 const SCENES = {
     apartment: {
         url: './assets/splats/apartment.sog', position: [0, 0.1, 0], euler: [180, 0, 0], scale: 1,
         floorY: -0.03, anchor: [-2.0, 0, 2.8],
+        proxy: { table: { y: 0.70, x: [-3.56, -1.77], z: [1.55, 2.44] } },
         presets: {
             occluded: {
                 label: 'Behind chair leg',
@@ -86,6 +90,12 @@ const SCENES = {
                 label: 'Open floor',
                 note: 'Flat floor, nothing in front: the catcher\'s best case (its plane is the true surface).',
                 camera: [-0.6, 1.2, 1.6], focus: [-1.2, 0.0, 2.8], az: 30, el: 55,
+                ball: { pos: [-1.15, 0.35, 2.95], scale: 0.3 }, box: { pos: [-0.75, 0.3, 3.4], scale: 0.2 }
+            },
+            openFloorB: {
+                label: 'Open floor (other side)',
+                note: 'Same floor and casters as open floor, seen from the opposite side: checks that settings tuned on open floor carry over.',
+                camera: [-1.0, 1.6, 4.4], focus: [-1.0, 0.0, 2.9], az: 30, el: 55,
                 ball: { pos: [-1.15, 0.35, 2.95], scale: 0.3 }, box: { pos: [-0.75, 0.3, 3.4], scale: 0.2 }
             },
             contact: {
@@ -105,6 +115,7 @@ const SCENES = {
     bicycle: {
         url: './assets/splats/bicycle.sog', position: [0, 0, 0], euler: [0, 0, 180], scale: 1,
         floorY: 0, anchor: [0, 0, 0],
+        proxy: { table: null }, // segmented bike, no ground: no proxy truth
         presets: {
             overhead: {
                 label: 'Ball over bike',
@@ -287,7 +298,7 @@ app.root.addChild(ourCatcher);
 const screenShadowMat = new ShaderMaterial({
     uniqueName: 'ScreenShadow',
     vertexGLSL: screenShadowVS,
-    fragmentGLSL: `${shadowCommonGLSL}\n${screenShadowFS}`,
+    fragmentGLSL: `${shadowCommonGLSL}\n${proxySceneGLSL}\n${screenShadowFS}`,
     attributes: { vertex_position: SEMANTIC_POSITION }
 });
 screenShadowMat.blendType = BLEND_MULTIPLICATIVE;
@@ -312,7 +323,7 @@ app.scene.gsplat.varyings.add([
 ]);
 const splatMat = app.scene.gsplat.material;
 splatMat.getShaderChunks('glsl').set('gsplatModifyVS', `${shadowCommonGLSL}\n${splatShadowVS}`);
-splatMat.getShaderChunks('glsl').set('gsplatModifyPS', `${shadowCommonGLSL}\n${splatShadowPS}`);
+splatMat.getShaderChunks('glsl').set('gsplatModifyPS', `${shadowCommonGLSL}\n${proxySceneGLSL}\n${splatShadowPS}`);
 splatMat.update();
 
 // ---------------------------------------------------------------------------------------------
@@ -325,6 +336,10 @@ const MODES = {
     perGaussian: { label: 'Per-Gaussian', shader: 1, catcher: null, legend: 'Lookups on each Gaussian (center, or a 5/9-point stencil), averaged into one shadow value.' },
     perFragment: { label: 'Per-fragment', shader: 3, catcher: null, legend: 'Lookup at every pixel of every Gaussian, at a 3D point estimated on the camera ray (a: center depth, b: Gaussian plane).' },
     perPixel: { label: 'Per-pixel (depth)', shader: 4, catcher: null, legend: 'One lookup per screen pixel at the splat surface depth from a second camera pass (d).' },
+    // stand-in ground truth (not methods): the shadow on the proxy floor + tabletop, with the tabletop
+    // blocking the light, and the mask of pixels where the proxy is the visible surface
+    truth: { label: 'Proxy truth', shader: 4, catcher: null, screen: 1, legend: 'Reference: shadow on the measured floor plane + tabletop rectangle, with the table blocking the light.' },
+    truthMask: { label: 'Proxy mask', shader: 4, catcher: null, screen: 2, legend: 'Reference mask: white where the floor/tabletop proxy is the visible surface (no splats in front of it).' },
     debug: { label: 'Debug', shader: 2, catcher: null, legend: 'Per-Gaussian center visibility: green lit, red shadowed, blue outside light frustum.' }
 };
 // per-fragment position estimates (uPosEstimate); (c) not built. 9 is the validation check (ray
@@ -351,7 +366,8 @@ function setMode(key) {
     for (const b of modesEl.children) b.classList.toggle('active', b.dataset.mode === key);
     engineCatcher.enabled = MODES[key].catcher === 'engine';
     ourCatcher.enabled = MODES[key].catcher === 'ours';
-    screenShadow.enabled = depthCam.enabled = key === 'perPixel';
+    screenShadow.enabled = key === 'perPixel' || key === 'truth' || key === 'truthMask';
+    depthCam.enabled = key === 'perPixel' || key === 'truthMask';
     document.getElementById('legend').textContent = MODES[key].legend;
 }
 
@@ -542,6 +558,15 @@ app.on('frameend', () => {
 });
 const statsEl = document.getElementById('stats');
 let statsTimer = 0;
+// proxy truth: the floor is the measured floorY (not the catcher-shift slider)
+const PROXY_MARGIN = 0.05; // mask: splat fragments this much (m) in front of the proxy count as occluders
+const proxyTable = sceneCfg.proxy?.table;
+const setProxyParams = (mat) => {
+    mat.setParameter('uProxyFloorY', sceneCfg.floorY);
+    mat.setParameter('uProxyTableY', proxyTable ? proxyTable.y : 0);
+    mat.setParameter('uProxyTableRect', proxyTable ? [proxyTable.x[0], proxyTable.x[1], proxyTable.z[0], proxyTable.z[1]] : [1, -1, 1, -1]);
+    mat.setParameter('uToLight', [-lightDir.x, -lightDir.y, -lightDir.z]);
+};
 const camView = new Mat4();
 const camInvViewProj = new Mat4();
 const tmpV = new Vec3();
@@ -600,7 +625,10 @@ app.on('update', (dt) => {
     splatMat.setParameter('uVisView', state.visView ? 1 : 0);
     splatMat.setParameter('uPosEstimate', state.posEstimate);
     splatMat.setParameter('uGroundY', state.groundY);
-    splatMat.setParameter('uDepthMode', state.depthMode);
+    const depthMode = state.mode === 'truthMask' ? 2 : state.depthMode;
+    splatMat.setParameter('uDepthMode', depthMode);
+    splatMat.setParameter('uProxyMargin', PROXY_MARGIN);
+    setProxyParams(splatMat);
     splatMat.setParameter('uDepthAlpha', state.depthAlpha); // front: nearest Gaussian with alpha >= this
     // cull test: casters' bounding spheres in light space (uv rect + nearest depth)
     const lvp = lightDepth.getViewProj();
@@ -638,7 +666,7 @@ app.on('update', (dt) => {
     splatMat.update();
 
     // per-pixel: keep the splat depth target at canvas size, and feed the full-screen pass
-    if (state.mode === 'perPixel') syncDepthPassBlend(state.depthMode === 0);
+    if (depthCam.enabled) syncDepthPassBlend(depthMode === 0);
     const depthRT = depthCam.camera.renderTarget;
     if (depthRT.width !== device.width || depthRT.height !== device.height) {
         depthCam.camera.renderTarget = makeSplatDepthTarget(device.width, device.height);
@@ -650,6 +678,8 @@ app.on('update', (dt) => {
     screenShadowMat.setParameter('uCamInvViewProj', camInvViewProj.data);
     screenShadowMat.setParameter('uCamPos', [cp.x, cp.y, cp.z]);
     screenShadowMat.setParameter('uViewport', [device.width, device.height]);
+    screenShadowMat.setParameter('uTruth', MODES[state.mode].screen ?? 0);
+    setProxyParams(screenShadowMat);
     screenShadowMat.update();
 
     // stats

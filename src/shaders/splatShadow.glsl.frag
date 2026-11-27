@@ -25,12 +25,15 @@
 //       plane), but on open floor it must reproduce Catcher (ours), which validates the ray
 //       reconstruction independently of any position estimate.
 //
-// lightVisibility() and its uniforms come from shadowCommon.glsl, which main.js prepends.
+// lightVisibility() and its uniforms come from shadowCommon.glsl, and proxyRayDist() from
+// proxyScene.glsl; main.js prepends both.
 uniform float uShadowMode;
 uniform float uShadowIntensity;
 uniform float uPosEstimate;
 uniform float uSplatPass;
-uniform float uDepthMode;      // splat depth pass: 0 = front-most Gaussian with alpha >= uDepthAlpha, 1 = opacity-weighted mean
+uniform float uDepthMode;      // splat depth pass: 0 = front-most Gaussian with alpha >= uDepthAlpha, 1 = opacity-weighted mean,
+                               // 2 = opacity of fragments in front of the proxy surface (truth mask; proxyScene.glsl)
+uniform float uProxyMargin;    // mask: a fragment counts as "in front" if it is this much nearer than the proxy (m)
 uniform float uDepthAlpha;
 uniform mat4 uCamInvViewProj;  // inverse of the main camera's view-projection
 uniform vec3 uCamPos;          // main camera position, world space
@@ -81,8 +84,18 @@ void modifySplatColor(vec2 gaussianUV, inout vec4 color) {
         //          nearest fragment with alpha >= uDepthAlpha wins whatever the draw order.
         //   mean:  true alpha, premultiplied blending over the back-to-front sort, accumulating
         //          (sum T_i a_i t_i, sum T_i a_i); the reader divides r by a.
-        float t = estimateRayDist(pixelRayDir());
-        if (uDepthMode < 0.5) {
+        vec3 dir = pixelRayDir();
+        float t = estimateRayDist(dir);
+        if (uDepthMode > 1.5) {
+            // proxy mask: only fragments clearly in front of the proxy surface count, and only
+            // their opacity is kept (premultiplied alpha blending composes it order-independently:
+            // a = 1 - prod(1 - a_i))
+            float tp = proxyRayDist(uCamPos, dir);
+            if (tp < 0.0 || t >= tp - uProxyMargin) {
+                discard;
+            }
+            color = vec4(0.0, 0.0, 0.0, color.a);
+        } else if (uDepthMode < 0.5) {
             if (color.a < uDepthAlpha) {
                 discard;
             }
