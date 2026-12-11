@@ -90,7 +90,7 @@ Open floor is the catcher's best case, because its plane really is the floor. Th
 
 | Catcher (visibility) | Per-Gaussian (visibility) |
 |---|---|
-| ![Catcher: solid black shadows of the box and ball](approx/openFloor/methods__ourCatcher__vis.png) | ![Per-Gaussian: the same shadows, gray and broken up along the tile edges](approx/openFloor/methods__perGaussian-k1__vis.png) |
+| ![Catcher: solid black shadows of the box and ball](figures/midpoint/openfloor-catcher-vis.png) | ![Per-Gaussian: the same shadows, gray and broken up along the tile edges](figures/midpoint/openfloor-pergaussian-vis.png) |
 
 So far: **per-Gaussian is right about where the shadow goes, and the catcher is right about how dark it is**, but only where its plane is the true surface.
 
@@ -119,7 +119,7 @@ As a quick test I added a "max shadow distance": only Gaussians within that dist
 
 | Per-Gaussian, no limit | Per-Gaussian, max distance 0.5 m |
 |---|---|
-| ![Per-Gaussian with no limit: faint streaks on the chair at the lower right](approx/table/methods__perGaussian-k1__vis.png) | ![Per-Gaussian with a 0.5 m limit: the streaks are gone and the tabletop shadow remains](approx/table/methods__perGaussian-k1-md0.5__vis.png) |
+| ![Per-Gaussian with no limit: faint streaks on the chair at the lower right](figures/midpoint/table-pergaussian-vis.png) | ![Per-Gaussian with a 0.5 m limit: the streaks are gone and the tabletop shadow remains](figures/midpoint/table-pergaussian-md05-vis.png) |
 
 ### Other things I measured
 

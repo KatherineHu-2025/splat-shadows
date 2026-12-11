@@ -35,6 +35,7 @@ export class LightDepth {
     constructor(app, { resolution = 2048, halfExtent = 4, distance = 20 } = {}) {
         this.app = app;
         this.distance = distance;
+        this.halfExtent = halfExtent;
         this.nearClip = 0.1;
         this.farClip = distance * 2;
         /** world-space length of the [0,1] depth range (ortho, so depth is linear) */
