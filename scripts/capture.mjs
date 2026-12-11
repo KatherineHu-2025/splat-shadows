@@ -33,7 +33,7 @@ if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
 // ---------------------------------------------------------------------------------------------
 const FLOOR_Y = { apartment: -0.03, bicycle: 0 };
 const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1,
-    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3 };
+    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3, depthScale: 1, engNormalOffset: 0.05, engBias: 0.1 };
 const PRESETS = { apartment: ['occluded', 'openFloor', 'openFloorB', 'contact', 'table'], bicycle: ['overhead'] };
 const SWEEP_PRESETS = ['openFloor', 'contact', 'table']; // knob sweeps run on these
 // Presets with a proxy truth (floor plane + tabletop rectangle, see proxyScene.glsl). Every vis frame
@@ -111,6 +111,23 @@ for (const [scene, presets] of Object.entries(PRESETS)) {
             }
             add(scene, preset, 'firstSurface', 'perPixel-front-b-da0.3', { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthAlpha: 0.3, firstSurface: 1 },
                 { ref: 'depthAlpha__front-b-da0.3' });
+
+            // 11. Per-pixel depth pass below canvas resolution (cost knob), with and without the fix.
+            for (const ds of [0.5, 0.25]) {
+                add(scene, preset, 'depthScale', `perPixel-front-b-ds${ds}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, depthScale: ds },
+                    { ref: 'methods__perPixel-front-b' });
+                add(scene, preset, 'depthScale', `perPixel-front-b-fs-ds${ds}`, { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1, depthScale: ds },
+                    { ref: 'firstSurface__perPixel-front-b' });
+            }
+
+            // 12. Engine catcher with its light's normal offset and bias turned off, one at a time and
+            // together, to find why it differs from our catcher. Reference: our catcher.
+            for (const [label, cfg] of Object.entries({
+                'no0.05-b0.1': { engNormalOffset: 0.05, engBias: 0.1 },
+                'no0-b0.1': { engNormalOffset: 0, engBias: 0.1 },
+                'no0.05-b0': { engNormalOffset: 0.05, engBias: 0 },
+                'no0-b0': { engNormalOffset: 0, engBias: 0 }
+            })) add(scene, preset, 'engineBias', label, { mode: 'engineCatcher', ...cfg }, { ref: 'methods__ourCatcher' });
 
             // 8. Per-pixel front-most threshold tau. Reference: tau = 0.05, the best vs truth.
             for (const da of [0.01, 0.02, 0.05, 0.1, 0.3, 0.5]) {

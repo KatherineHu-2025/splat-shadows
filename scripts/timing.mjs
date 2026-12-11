@@ -43,7 +43,7 @@ if (!CHROME) throw new Error('Chrome not found; set CHROME_PATH');
 
 const BASE = { samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, bias: 0.08, maxDist: 0, intensity: 0.6, vis: 0,
     posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1,
-    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3 };
+    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3, depthScale: 1 };
 const METHODS = {
     none: { mode: 'none' },
     engineCatcher: { mode: 'engineCatcher' },
@@ -60,7 +60,10 @@ const METHODS = {
     'perPixel-front-b-pcf0': { mode: 'perPixel', depthMode: 0, posEstimate: 1, pcf: 0 },
     // leak fix: adds the first-surface splat pass from the light (1024²)
     'perPixel-front-b-fs': { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1 },
-    'perGaussian-k1-fs': { mode: 'perGaussian', firstSurface: 1 }
+    'perGaussian-k1-fs': { mode: 'perGaussian', firstSurface: 1 },
+    // per-pixel depth pass below canvas resolution
+    'perPixel-front-b-fs-ds0.5': { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1, depthScale: 0.5 },
+    'perPixel-front-b-fs-ds0.25': { mode: 'perPixel', depthMode: 0, posEstimate: 1, firstSurface: 1, depthScale: 0.25 }
 };
 const SCENES = { apartment: ['openFloor', 'table'], bicycle: ['overhead'] };
 

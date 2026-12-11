@@ -21,6 +21,36 @@ uniform vec3 uCamPos;
 uniform vec2 uViewport;
 uniform float uShadowIntensity;
 uniform float uTruth;
+uniform vec2 uDepthSize;   // uSplatDepth size in texels (smaller than the canvas when depthScale < 1)
+
+// Ray distance from the splat depth texture, upsampled depth-aware: bilinear between the 2x2
+// nearest texels, skipping texels with no surface and texels across a depth jump (> 5 cm + 2%
+// from the nearest texel), so object edges don't blend into points in mid-air. With a full-size
+// texture the weights collapse onto the nearest texel. Returns -1 where there is no surface.
+float splatRayDist(vec2 uv) {
+    ivec2 maxp = ivec2(uDepthSize) - 1;
+    vec4 dn = texelFetch(uSplatDepth, clamp(ivec2(uv * uDepthSize), ivec2(0), maxp), 0);
+    if (dn.a <= 0.01) {
+        return -1.0;
+    }
+    float tn = dn.r / dn.a;
+    vec2 st = uv * uDepthSize - 0.5;
+    ivec2 p0 = ivec2(floor(st));
+    vec2 f = fract(st);
+    float sum = 0.0, wsum = 0.0;
+    for (int j = 0; j <= 1; j++) {
+        for (int i = 0; i <= 1; i++) {
+            vec4 d = texelFetch(uSplatDepth, clamp(p0 + ivec2(i, j), ivec2(0), maxp), 0);
+            if (d.a <= 0.01) continue;
+            float t = d.r / d.a;
+            if (abs(t - tn) > 0.05 + 0.02 * tn) continue;
+            float w = (i == 1 ? f.x : 1.0 - f.x) * (j == 1 ? f.y : 1.0 - f.y);
+            sum += w * t;
+            wsum += w;
+        }
+    }
+    return wsum > 1e-4 ? sum / wsum : tn;
+}
 
 void main(void) {
     vec2 uv = gl_FragCoord.xy / uViewport;
@@ -42,9 +72,9 @@ void main(void) {
             shade = mix(1.0 - uShadowIntensity, 1.0, vis);
         }
     } else {
-        vec4 d = texture(uSplatDepth, uv);
-        if (d.a > 0.01) {
-            float vis = lightVisibility(uCamPos + (d.r / d.a) * dir, inside);
+        float t = splatRayDist(uv);
+        if (t > 0.0) {
+            float vis = lightVisibility(uCamPos + t * dir, inside);
             shade = mix(1.0 - uShadowIntensity, 1.0, vis);
         }
     }

@@ -3536,14 +3536,6 @@
   {
     "preset": "occluded",
     "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "occluded/methods__perPixel-front-b__vis.png",
-    "mass": 2.8156786860380554,
-    "area": 2.8120593858139573
-  },
-  {
-    "preset": "occluded",
-    "sweep": "methods",
     "label": "perPixel-mean-b",
     "file": "occluded/methods__perPixel-mean-b__vis.png",
     "mass": 2.864110975037499,
@@ -3715,23 +3707,6 @@
       "massRatio": 1.016370776414285,
       "falseShadow": 0.11312638580931264,
       "falseLit": 0.09778270509977827
-    },
-    "truthPixels": 0.6548134765625
-  },
-  {
-    "preset": "openFloor",
-    "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "openFloor/methods__perPixel-front-b__vis.png",
-    "mass": 23.32031868128976,
-    "area": 23.32152126525305,
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.14251321167866018,
-      "err": 5.546829142944858,
-      "massRatio": 1.025268512101618,
-      "falseShadow": 0.09388026607538803,
-      "falseLit": 0.06860310421286031
     },
     "truthPixels": 0.6548134765625
   },
@@ -3942,23 +3917,6 @@
   {
     "preset": "contact",
     "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "contact/methods__perPixel-front-b__vis.png",
-    "mass": 14.964071597817231,
-    "area": 14.981299710265896,
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.15564553806360137,
-      "err": 3.70858356389951,
-      "massRatio": 1.1570423308572042,
-      "falseShadow": 0.17552160086868843,
-      "falseLit": 0.017296207244241062
-    },
-    "truthPixels": 0.6597001953125
-  },
-  {
-    "preset": "contact",
-    "sweep": "methods",
     "label": "perPixel-mean-b",
     "file": "contact/methods__perPixel-mean-b__vis.png",
     "mass": 17.79171340470546,
@@ -4163,23 +4121,6 @@
   {
     "preset": "table",
     "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "table/methods__perPixel-front-b__vis.png",
-    "mass": 13.98121528650216,
-    "area": 13.968531710764102,
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.4115507477702311,
-      "err": 9.619599966178662,
-      "massRatio": 1.3162971815656808,
-      "falseShadow": 0.482247191011236,
-      "falseLit": 0.16689138576779025
-    },
-    "truthPixels": 0.4403173828125
-  },
-  {
-    "preset": "table",
-    "sweep": "methods",
     "label": "perPixel-mean-b",
     "file": "table/methods__perPixel-mean-b__vis.png",
     "mass": 11.916520935036287,
@@ -4299,14 +4240,6 @@
     "file": "overhead/methods__perPixel-front-a__vis.png",
     "mass": 13.107594667190293,
     "area": 13.121659324965199
-  },
-  {
-    "preset": "overhead",
-    "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "overhead/methods__perPixel-front-b__vis.png",
-    "mass": 13.081485850628,
-    "area": 13.087511876281784
   },
   {
     "preset": "overhead",
@@ -4954,23 +4887,6 @@
   {
     "preset": "openFloorB",
     "sweep": "methods",
-    "label": "perPixel-front-b",
-    "file": "openFloorB/methods__perPixel-front-b__vis.png",
-    "mass": 12.45749240037025,
-    "area": 12.46810671804525,
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.0388587534805127,
-      "err": 0.8900403234840805,
-      "massRatio": 1.0073894995208763,
-      "falseShadow": 0.02233452885555918,
-      "falseLit": 0.01377567655689599
-    },
-    "truthPixels": 0.57055859375
-  },
-  {
-    "preset": "openFloorB",
-    "sweep": "methods",
     "label": "perPixel-mean-b",
     "file": "openFloorB/methods__perPixel-mean-b__vis.png",
     "mass": 14.576918200647748,
@@ -5178,9 +5094,9 @@
     "area": 23.32152126525305,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.000008998405798531247,
-      "err": 0.00022547775169369998,
-      "massRatio": 0.9999903308549747,
+      "mae": 0.000013418675313599228,
+      "err": 0.0003362387525256929,
+      "massRatio": 0.9999950805870597,
       "falseShadow": 0,
       "falseLit": 0
     },
@@ -5397,40 +5313,15 @@
   {
     "preset": "openFloor",
     "sweep": "firstSurface",
-    "label": "perPixel-front-b",
-    "file": "openFloor/firstSurface__perPixel-front-b__vis.png",
-    "mass": 23.31930600921451,
-    "area": 23.32152126525305,
-    "ref": "methods__perPixel-front-b__vis",
-    "vsRef": {
-      "mae": 0.00004041389540857002,
-      "err": 0.001012672075246493,
-      "massRatio": 0.9999565755473119,
-      "falseShadow": 0,
-      "falseLit": 0
-    },
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.14247474430277526,
-      "err": 5.545331934657306,
-      "massRatio": 1.0252239903776217,
-      "falseShadow": 0.09388026607538803,
-      "falseLit": 0.06860310421286031
-    },
-    "truthPixels": 0.6548134765625
-  },
-  {
-    "preset": "openFloor",
-    "sweep": "firstSurface",
     "label": "perPixel-front-b-tol0.02",
     "file": "openFloor/firstSurface__perPixel-front-b-tol0.02__vis.png",
     "mass": 22.79633208190083,
     "area": 22.852468177521967,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.020870935534308927,
-      "err": 0.5229739273136856,
-      "massRatio": 0.9775733494338539,
+      "mae": 0.020875355803823995,
+      "err": 0.5230846883145176,
+      "massRatio": 0.9775779926902535,
       "falseShadow": 0,
       "falseLit": 0.020112456747404844
     },
@@ -5453,9 +5344,9 @@
     "area": 22.937200348208872,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.01635073601772453,
-      "err": 0.4097089282654367,
-      "massRatio": 0.9824304836471744,
+      "mae": 0.0163551562872396,
+      "err": 0.4098196892662687,
+      "massRatio": 0.9824351499738834,
       "falseShadow": 0,
       "falseLit": 0.01647923875432526
     },
@@ -5478,9 +5369,9 @@
     "area": 23.133900030160618,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.007938804634826914,
-      "err": 0.19892677217207427,
-      "massRatio": 0.9914694385804848,
+      "mae": 0.007943224904341982,
+      "err": 0.19903753317290626,
+      "massRatio": 0.991474147840223,
       "falseShadow": 0,
       "falseLit": 0.008044982698961938
     },
@@ -5503,9 +5394,9 @@
     "area": 23.32152126525305,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.00004041389540857002,
-      "err": 0.001012672075246493,
-      "massRatio": 1.000043426338453,
+      "mae": 0.000044834164923638004,
+      "err": 0.0011234330760784856,
+      "massRatio": 1.0000481763227298,
       "falseShadow": 0,
       "falseLit": 0
     },
@@ -5528,9 +5419,9 @@
     "area": 23.308407953122934,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.0011135922574434518,
-      "err": 0.02790386254339022,
-      "massRatio": 0.9988034008159434,
+      "mae": 0.0011180125269585198,
+      "err": 0.028014623544222215,
+      "massRatio": 0.9988081449103743,
       "falseShadow": 0,
       "falseLit": 0.0005622837370242215
     },
@@ -5553,9 +5444,9 @@
     "area": 23.308407953122934,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.00048307235058050487,
-      "err": 0.012104596075458357,
-      "massRatio": 0.9994809195406298,
+      "mae": 0.00048749262009557283,
+      "err": 0.012215357076290349,
+      "massRatio": 0.9994856668531241,
       "falseShadow": 0,
       "falseLit": 0.0005622837370242215
     },
@@ -5578,9 +5469,9 @@
     "area": 23.32152126525305,
     "ref": "firstSurface__perPixel-front-b__vis",
     "vsRef": {
-      "mae": 0.000013418676213391579,
-      "err": 0.00033623877507225956,
-      "massRatio": 1.0000144189014433,
+      "mae": 0.00001783894572845956,
+      "err": 0.0004469997759042526,
+      "massRatio": 1.0000191687479412,
       "falseShadow": 0,
       "falseLit": 0
     },
@@ -5891,31 +5782,6 @@
       "massRatio": 0.980263978865884,
       "falseShadow": 0.118845777632866,
       "falseLit": 0.06317248125203782
-    },
-    "truthPixels": 0.57055859375
-  },
-  {
-    "preset": "openFloorB",
-    "sweep": "firstSurface",
-    "label": "perPixel-front-b",
-    "file": "openFloorB/firstSurface__perPixel-front-b__vis.png",
-    "mass": 12.458839934255487,
-    "area": 12.46911440467889,
-    "ref": "methods__perPixel-front-b__vis",
-    "vsRef": {
-      "mae": 0.000117127800692717,
-      "err": 0.0015688297602185414,
-      "massRatio": 1.0001081705564754,
-      "falseShadow": 0.00008082114281095935,
-      "falseLit": 0
-    },
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.03889245400323566,
-      "err": 0.8908122171105956,
-      "massRatio": 1.007498469403627,
-      "falseShadow": 0.022416041734594067,
-      "falseLit": 0.01377567655689599
     },
     "truthPixels": 0.57055859375
   },
@@ -6397,31 +6263,6 @@
   {
     "preset": "contact",
     "sweep": "firstSurface",
-    "label": "perPixel-front-b",
-    "file": "contact/firstSurface__perPixel-front-b__vis.png",
-    "mass": 14.971040470710292,
-    "area": 14.992335288971644,
-    "ref": "methods__perPixel-front-b__vis",
-    "vsRef": {
-      "mae": 0.0027253150090637886,
-      "err": 0.04355742253966309,
-      "massRatio": 1.0004657070000973,
-      "falseShadow": 0.0017411102926404608,
-      "falseLit": 0.0010044867072925734
-    },
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.15573979095360369,
-      "err": 3.711520968719612,
-      "massRatio": 1.1573690435462576,
-      "falseShadow": 0.17606453114092918,
-      "falseLit": 0.017296207244241062
-    },
-    "truthPixels": 0.6597001953125
-  },
-  {
-    "preset": "contact",
-    "sweep": "firstSurface",
     "label": "perPixel-front-b-tol0.02",
     "file": "contact/firstSurface__perPixel-front-b-tol0.02__vis.png",
     "mass": 14.445353492383035,
@@ -6897,31 +6738,6 @@
   {
     "preset": "table",
     "sweep": "firstSurface",
-    "label": "perPixel-front-b",
-    "file": "table/firstSurface__perPixel-front-b__vis.png",
-    "mass": 11.315827538137095,
-    "area": 11.274586456640547,
-    "ref": "methods__perPixel-front-b__vis",
-    "vsRef": {
-      "mae": 0.1766691876395,
-      "err": 2.6653877483650645,
-      "massRatio": 0.8093593658529598,
-      "falseShadow": 0,
-      "falseLit": 0.19285815502338105
-    },
-    "truth": "truth__proxy__vis",
-    "vsTruth": {
-      "mae": 0.20992105791546387,
-      "err": 3.6473193113759472,
-      "massRatio": 0.9130883847264917,
-      "falseShadow": 0.07445692883895132,
-      "falseLit": 0.16689138576779025
-    },
-    "truthPixels": 0.4403173828125
-  },
-  {
-    "preset": "table",
-    "sweep": "firstSurface",
     "label": "perPixel-front-b-tol0.02",
     "file": "table/firstSurface__perPixel-front-b-tol0.02__vis.png",
     "mass": 9.372062044141204,
@@ -7266,6 +7082,990 @@
       "massRatio": 0.8852482011550017,
       "falseShadow": 0.03895131086142322,
       "falseLit": 0.1553558052434457
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.5",
+    "file": "openFloor/depthScale__perPixel-front-b-ds0.5__vis.png",
+    "mass": 23.302375397584232,
+    "area": 23.290251059404312,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.03967977082947047,
+      "err": 1.0136491384617878,
+      "massRatio": 0.9992402343421533,
+      "falseShadow": 0.021193771626297576,
+      "falseLit": 0.022534602076124566
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.1341663342257887,
+      "err": 5.19594434718749,
+      "massRatio": 1.0244796427881921,
+      "falseShadow": 0.08802660753880266,
+      "falseLit": 0.06412416851441241
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.5",
+    "file": "openFloor/depthScale__perPixel-front-b-fs-ds0.5__vis.png",
+    "mass": 23.30170292003409,
+    "area": 23.290251059404312,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.039715231410489736,
+      "err": 1.0145550052712011,
+      "massRatio": 0.9992498742776754,
+      "falseShadow": 0.021193771626297576,
+      "falseLit": 0.022534602076124566
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.1341406616028823,
+      "err": 5.194950107308777,
+      "massRatio": 1.0244500775808432,
+      "falseShadow": 0.08802660753880266,
+      "falseLit": 0.06412416851441241
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.25",
+    "file": "openFloor/depthScale__perPixel-front-b-ds0.25__vis.png",
+    "mass": 23.173382337522625,
+    "area": 23.173239966550966,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.06710249844097697,
+      "err": 1.735775304425958,
+      "massRatio": 0.9937088216271286,
+      "falseShadow": 0.03429930795847751,
+      "falseLit": 0.04065743944636678
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.11723492998758227,
+      "err": 4.483583177761975,
+      "massRatio": 1.0188085143371512,
+      "falseShadow": 0.0742350332594235,
+      "falseLit": 0.05547671840354767
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.25",
+    "file": "openFloor/depthScale__perPixel-front-b-fs-ds0.25__vis.png",
+    "mass": 23.173382337522625,
+    "area": 23.173239966550966,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.067137517908077,
+      "err": 1.7366811712353714,
+      "massRatio": 0.9937470865036722,
+      "falseShadow": 0.03429930795847751,
+      "falseLit": 0.04065743944636678
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.11723492998758227,
+      "err": 4.483583177761975,
+      "massRatio": 1.0188085143371512,
+      "falseShadow": 0.0742350332594235,
+      "falseLit": 0.05547671840354767
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.5",
+    "file": "openFloorB/depthScale__perPixel-front-b-ds0.5__vis.png",
+    "mass": 12.46023488897066,
+    "area": 12.481206644282587,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.01073868163695387,
+      "err": 0.14484210932052452,
+      "massRatio": 1.0001119650563404,
+      "falseShadow": 0.0055762081784386614,
+      "falseLit": 0.004606432843058025
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03565126442260607,
+      "err": 0.8147437793463032,
+      "massRatio": 1.0076112740265166,
+      "falseShadow": 0.02094880991196609,
+      "falseLit": 0.011330290185849363
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.5",
+    "file": "openFloorB/depthScale__perPixel-front-b-fs-ds0.5__vis.png",
+    "mass": 12.46023488897066,
+    "area": 12.481206644282587,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.01073868163695387,
+      "err": 0.14484210932052452,
+      "massRatio": 1.0001119650563404,
+      "falseShadow": 0.0055762081784386614,
+      "falseLit": 0.004606432843058025
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03565126442260607,
+      "err": 0.8147437793463032,
+      "massRatio": 1.0076112740265166,
+      "falseShadow": 0.02094880991196609,
+      "falseLit": 0.011330290185849363
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.25",
+    "file": "openFloorB/depthScale__perPixel-front-b-ds0.25__vis.png",
+    "mass": 12.436520662378932,
+    "area": 12.424776192798667,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.014654620931953143,
+      "err": 0.1982653084049156,
+      "massRatio": 0.9982085593847958,
+      "falseShadow": 0.006303539679974139,
+      "falseLit": 0.009859382576369808
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03307373540092946,
+      "err": 0.7559523331439381,
+      "massRatio": 1.0056935957257813,
+      "falseShadow": 0.01703619171829149,
+      "falseLit": 0.011982393218128464
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.25",
+    "file": "openFloorB/depthScale__perPixel-front-b-fs-ds0.25__vis.png",
+    "mass": 12.436520662378932,
+    "area": 12.424776192798667,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.014654620931953143,
+      "err": 0.1982653084049156,
+      "massRatio": 0.9982085593847958,
+      "falseShadow": 0.006303539679974139,
+      "falseLit": 0.009859382576369808
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03307373540092946,
+      "err": 0.7559523331439381,
+      "massRatio": 1.0056935957257813,
+      "falseShadow": 0.01703619171829149,
+      "falseLit": 0.011982393218128464
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "contact",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.5",
+    "file": "contact/depthScale__perPixel-front-b-ds0.5__vis.png",
+    "mass": 14.80250102062969,
+    "area": 14.813759560824096,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.048175510380005226,
+      "err": 0.7846591521258386,
+      "massRatio": 0.9886757895211243,
+      "falseShadow": 0.01980728051391863,
+      "falseLit": 0.03171841541755888
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.14133719417581522,
+      "err": 3.323301736981982,
+      "massRatio": 1.1443373444603553,
+      "falseShadow": 0.15830295509191034,
+      "falseLit": 0.013340572403629876
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.5",
+    "file": "contact/depthScale__perPixel-front-b-fs-ds0.5__vis.png",
+    "mass": 14.801832197672843,
+    "area": 14.813759560824096,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.048141210241467544,
+      "err": 0.7841004882443252,
+      "massRatio": 0.9886976277054028,
+      "falseShadow": 0.01980728051391863,
+      "falseLit": 0.03171841541755888
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.14129522321940413,
+      "err": 3.322314861919426,
+      "massRatio": 1.1442856301613518,
+      "falseShadow": 0.15830295509191034,
+      "falseLit": 0.013340572403629876
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.25",
+    "file": "contact/depthScale__perPixel-front-b-ds0.25__vis.png",
+    "mass": 14.406471280809008,
+    "area": 14.430524009406327,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.07625331305618807,
+      "err": 1.2433536693321519,
+      "massRatio": 0.9622245151624619,
+      "falseShadow": 0.02255085653104925,
+      "falseLit": 0.06002408993576017
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.11607186870236529,
+      "err": 2.6491615830064084,
+      "massRatio": 1.1137157873356398,
+      "falseShadow": 0.12673543783448382,
+      "falseLit": 0.011401535717055766
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.25",
+    "file": "contact/depthScale__perPixel-front-b-fs-ds0.25__vis.png",
+    "mass": 14.406471280809008,
+    "area": 14.430524009406327,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.07619154467029968,
+      "err": 1.2423465006444583,
+      "massRatio": 0.9622892482986858,
+      "falseShadow": 0.02255085653104925,
+      "falseLit": 0.06002408993576017
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.11607186870236529,
+      "err": 2.6491615830064084,
+      "massRatio": 1.1137157873356398,
+      "falseShadow": 0.12673543783448382,
+      "falseLit": 0.011401535717055766
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "table",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.5",
+    "file": "table/depthScale__perPixel-front-b-ds0.5__vis.png",
+    "mass": 14.0435737289165,
+    "area": 14.034841164116886,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.019498607238961324,
+      "err": 0.2978976933691001,
+      "massRatio": 1.0044601589444477,
+      "falseShadow": 0.012965849511123707,
+      "falseLit": 0.008218789854045628
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.41336792098113084,
+      "err": 9.687744815213657,
+      "massRatio": 1.3218197692834577,
+      "falseShadow": 0.48794007490636704,
+      "falseLit": 0.16674157303370787
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.5",
+    "file": "table/depthScale__perPixel-front-b-fs-ds0.5__vis.png",
+    "mass": 11.366433857358418,
+    "area": 11.328029896656222,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.01316305387384461,
+      "err": 0.16495277000380087,
+      "massRatio": 1.0044721713061433,
+      "falseShadow": 0.00956811797752809,
+      "falseLit": 0.004827949438202247
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.21201417833084144,
+      "err": 3.6883888681750787,
+      "massRatio": 0.9167830282069674,
+      "falseShadow": 0.07820224719101124,
+      "falseLit": 0.16674157303370787
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-ds0.25",
+    "file": "table/depthScale__perPixel-front-b-ds0.25__vis.png",
+    "mass": 14.149024582335539,
+    "area": 14.127872337477509,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.037583554999168746,
+      "err": 0.5829759460003243,
+      "massRatio": 1.0120024827881298,
+      "falseShadow": 0.025648292475556184,
+      "falseLit": 0.014241178971234236
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.4138962257077305,
+      "err": 9.751532221504865,
+      "massRatio": 1.3302507435528885,
+      "falseShadow": 0.49333333333333335,
+      "falseLit": 0.1652434456928839
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "depthScale",
+    "label": "perPixel-front-b-fs-ds0.25",
+    "file": "table/depthScale__perPixel-front-b-fs-ds0.25__vis.png",
+    "mass": 11.435355323642266,
+    "area": 11.380483643338275,
+    "ref": "firstSurface__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.02443671780124223,
+      "err": 0.31014660236608993,
+      "massRatio": 1.0105628850477206,
+      "falseShadow": 0.017117275280898875,
+      "falseLit": 0.007724719101123595
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.20998479829208452,
+      "err": 3.6703154803107623,
+      "massRatio": 0.9196873043475676,
+      "falseShadow": 0.07745318352059925,
+      "falseLit": 0.1652434456928839
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "firstSurface",
+    "label": "perPixel-front-b",
+    "file": "openFloor/firstSurface__perPixel-front-b__vis.png",
+    "mass": 23.319195248213685,
+    "area": 23.32152126525305,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.00005383257072216925,
+      "err": 0.001348910827772186,
+      "massRatio": 0.9999614943509639,
+      "falseShadow": 0,
+      "falseLit": 0
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.1424705369338189,
+      "err": 5.545168177511793,
+      "massRatio": 1.0252191208143848,
+      "falseShadow": 0.09388026607538803,
+      "falseLit": 0.06860310421286031
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "firstSurface",
+    "label": "perPixel-front-b",
+    "file": "openFloorB/firstSurface__perPixel-front-b__vis.png",
+    "mass": 12.458839934255487,
+    "area": 12.46911440467889,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0,
+      "err": 0,
+      "massRatio": 1,
+      "falseShadow": 0,
+      "falseLit": 0
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03889245400323566,
+      "err": 0.8908122171105956,
+      "massRatio": 1.007498469403627,
+      "falseShadow": 0.022416041734594067,
+      "falseLit": 0.01377567655689599
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "contact",
+    "sweep": "firstSurface",
+    "label": "perPixel-front-b",
+    "file": "contact/firstSurface__perPixel-front-b__vis.png",
+    "mass": 14.971040470710292,
+    "area": 14.992335288971644,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.00006309210506814278,
+      "err": 0.0010071686876934112,
+      "massRatio": 0.9999327300639197,
+      "falseShadow": 0,
+      "falseLit": 0
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.15573979095360369,
+      "err": 3.711520968719612,
+      "massRatio": 1.1573690435462576,
+      "falseShadow": 0.17606453114092918,
+      "falseLit": 0.017296207244241062
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "table",
+    "sweep": "firstSurface",
+    "label": "perPixel-front-b",
+    "file": "table/firstSurface__perPixel-front-b__vis.png",
+    "mass": 11.315827538137095,
+    "area": 11.274586456640547,
+    "ref": "methods__perPixel-front-b__vis",
+    "vsRef": {
+      "mae": 0.1766691876395,
+      "err": 2.6653877483650645,
+      "massRatio": 0.8093593658529598,
+      "falseShadow": 0,
+      "falseLit": 0.19285815502338105
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.20992105791546387,
+      "err": 3.6473193113759472,
+      "massRatio": 0.9130883847264917,
+      "falseShadow": 0.07445692883895132,
+      "falseLit": 0.16689138576779025
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "occluded",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "occluded/methods__perPixel-front-b__vis.png",
+    "mass": 2.8156786860380554,
+    "area": 2.8120593858139573
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "openFloor/methods__perPixel-front-b__vis.png",
+    "mass": 23.320093203538065,
+    "area": 23.32152126525305,
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.14250464667757037,
+      "err": 5.546495780184349,
+      "massRatio": 1.0252585990621716,
+      "falseShadow": 0.09388026607538803,
+      "falseLit": 0.06860310421286031
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "openFloorB/methods__perPixel-front-b__vis.png",
+    "mass": 12.458839934255487,
+    "area": 12.46911440467889,
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.03889245400323566,
+      "err": 0.8908122171105956,
+      "massRatio": 1.007498469403627,
+      "falseShadow": 0.022416041734594067,
+      "falseLit": 0.01377567655689599
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "contact",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "contact/methods__perPixel-front-b__vis.png",
+    "mass": 14.972047639397985,
+    "area": 14.992335288971644,
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.1558021502042307,
+      "err": 3.713007086460484,
+      "massRatio": 1.1574469191965016,
+      "falseShadow": 0.17606453114092918,
+      "falseLit": 0.017296207244241062
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "table",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "table/methods__perPixel-front-b__vis.png",
+    "mass": 13.98121528650216,
+    "area": 13.968531710764102,
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.4115507477702311,
+      "err": 9.619599966178662,
+      "massRatio": 1.3162971815656808,
+      "falseShadow": 0.482247191011236,
+      "falseLit": 0.16689138576779025
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "overhead",
+    "sweep": "methods",
+    "label": "perPixel-front-b",
+    "file": "overhead/methods__perPixel-front-b__vis.png",
+    "mass": 13.081485850628,
+    "area": 13.087511876281784
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "engineBias",
+    "label": "no0.05-b0.1",
+    "file": "openFloor/engineBias__no0.05-b0.1__vis.png",
+    "mass": 22.138989215257183,
+    "area": 22.10702681874074,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.200875304990948,
+      "err": 5.671102028716795,
+      "massRatio": 0.9733057662363797,
+      "falseShadow": 0.10982479485473498,
+      "falseLit": 0.1377245508982036
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.20445609545427967,
+      "err": 8.415725844129216,
+      "massRatio": 0.9733318331696631,
+      "falseShadow": 0.10895787139689579,
+      "falseLit": 0.13707317073170733
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "engineBias",
+    "label": "no0-b0.1",
+    "file": "openFloor/engineBias__no0-b0.1__vis.png",
+    "mass": 22.6576474096249,
+    "area": 22.609367544955965,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.03481727387555973,
+      "err": 0.9309106603617723,
+      "massRatio": 0.996107756262914,
+      "falseShadow": 0.007496118873364382,
+      "falseLit": 0.01330671989354624
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.04759247952135175,
+      "err": 1.881329908464734,
+      "massRatio": 0.9961344338757736,
+      "falseShadow": 0.0051884700665188474,
+      "falseLit": 0.01121951219512195
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "engineBias",
+    "label": "no0.05-b0",
+    "file": "openFloor/engineBias__no0.05-b0__vis.png",
+    "mass": 22.138989215257183,
+    "area": 22.10702681874074,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.200875304990948,
+      "err": 5.671102028716795,
+      "massRatio": 0.9733057662363797,
+      "falseShadow": 0.10982479485473498,
+      "falseLit": 0.1377245508982036
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.20445609545427967,
+      "err": 8.415725844129216,
+      "massRatio": 0.9733318331696631,
+      "falseShadow": 0.10895787139689579,
+      "falseLit": 0.13707317073170733
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloor",
+    "sweep": "engineBias",
+    "label": "no0-b0",
+    "file": "openFloor/engineBias__no0-b0__vis.png",
+    "mass": 22.6576474096249,
+    "area": 22.609367544955965,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.03481727387555973,
+      "err": 0.9309106603617723,
+      "massRatio": 0.996107756262914,
+      "falseShadow": 0.007496118873364382,
+      "falseLit": 0.01330671989354624
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.04759247952135175,
+      "err": 1.881329908464734,
+      "massRatio": 0.9961344338757736,
+      "falseShadow": 0.0051884700665188474,
+      "falseLit": 0.01121951219512195
+    },
+    "truthPixels": 0.6548134765625
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "engineBias",
+    "label": "no0.05-b0.1",
+    "file": "openFloorB/engineBias__no0.05-b0.1__vis.png",
+    "mass": 12.86754180134716,
+    "area": 12.828858532888876,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.23480611993194667,
+      "err": 3.9036080891412253,
+      "massRatio": 1.036697079359474,
+      "falseShadow": 0.17337989280493746,
+      "falseLit": 0.13951599805099887
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.2369505442750093,
+      "err": 6.5972808030123575,
+      "massRatio": 1.0405486175482481,
+      "falseShadow": 0.17378545810238016,
+      "falseLit": 0.13604499510922727
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "engineBias",
+    "label": "no0-b0.1",
+    "file": "openFloorB/engineBias__no0-b0.1__vis.png",
+    "mass": 12.311425237164167,
+    "area": 12.268584764584249,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.03923118431375581,
+      "err": 0.5801824930456324,
+      "massRatio": 0.991892529526065,
+      "falseShadow": 0.007633587786259542,
+      "falseLit": 0.018921552704239078
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.05081365288383868,
+      "err": 1.2764032809869994,
+      "massRatio": 0.9955776097994558,
+      "falseShadow": 0.005542875774372351,
+      "falseLit": 0.01312357352461689
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "engineBias",
+    "label": "no0.05-b0",
+    "file": "openFloorB/engineBias__no0.05-b0__vis.png",
+    "mass": 12.86754180134716,
+    "area": 12.828858532888876,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.23480611993194667,
+      "err": 3.9036080891412253,
+      "massRatio": 1.036697079359474,
+      "falseShadow": 0.17337989280493746,
+      "falseLit": 0.13951599805099887
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.2369505442750093,
+      "err": 6.5972808030123575,
+      "massRatio": 1.0405486175482481,
+      "falseShadow": 0.17378545810238016,
+      "falseLit": 0.13604499510922727
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "openFloorB",
+    "sweep": "engineBias",
+    "label": "no0-b0",
+    "file": "openFloorB/engineBias__no0-b0__vis.png",
+    "mass": 12.311425237164167,
+    "area": 12.268584764584249,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.03923118431375581,
+      "err": 0.5801824930456324,
+      "massRatio": 0.991892529526065,
+      "falseShadow": 0.007633587786259542,
+      "falseLit": 0.018921552704239078
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.05081365288383868,
+      "err": 1.2764032809869994,
+      "massRatio": 0.9955776097994558,
+      "falseShadow": 0.005542875774372351,
+      "falseLit": 0.01312357352461689
+    },
+    "truthPixels": 0.57055859375
+  },
+  {
+    "preset": "contact",
+    "sweep": "engineBias",
+    "label": "no0.05-b0.1",
+    "file": "contact/engineBias__no0.05-b0.1__vis.png",
+    "mass": 10.67148850001993,
+    "area": 10.625255824779087,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.21449349176888932,
+      "err": 3.215973533156949,
+      "massRatio": 0.8260169621001312,
+      "falseShadow": 0.0350140056022409,
+      "falseLit": 0.2109399315281668
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.22238975869816965,
+      "err": 4.811021717096057,
+      "massRatio": 0.8249218481896866,
+      "falseShadow": 0.03428216861863027,
+      "falseLit": 0.21313891258822618
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "engineBias",
+    "label": "no0-b0.1",
+    "file": "contact/engineBias__no0-b0.1__vis.png",
+    "mass": 12.919828649249741,
+    "area": 12.879523584034928,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.0398805830851827,
+      "err": 0.6200683771019382,
+      "massRatio": 1.0000477076546146,
+      "falseShadow": 0.011904761904761904,
+      "falseLit": 0.012994086523498288
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.05280551306004859,
+      "err": 1.2111453020835294,
+      "massRatio": 0.9987606795945911,
+      "falseShadow": 0.008842007290777942,
+      "falseLit": 0.01341813387109284
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "engineBias",
+    "label": "no0.05-b0",
+    "file": "contact/engineBias__no0.05-b0__vis.png",
+    "mass": 10.727866338066525,
+    "area": 10.642310810051606,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.21593713811818818,
+      "err": 3.2724969385432137,
+      "massRatio": 0.8303808379092964,
+      "falseShadow": 0.03633675692499222,
+      "falseLit": 0.2109399315281668
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.2237797027101422,
+      "err": 4.894424265790644,
+      "massRatio": 0.8292810591648356,
+      "falseShadow": 0.03560071356550066,
+      "falseLit": 0.21313891258822618
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "contact",
+    "sweep": "engineBias",
+    "label": "no0-b0",
+    "file": "contact/engineBias__no0-b0__vis.png",
+    "mass": 12.96779243237066,
+    "area": 12.890559162740676,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.04227096911393473,
+      "err": 0.6642316721425472,
+      "massRatio": 1.0037603011156202,
+      "falseShadow": 0.012449424214130096,
+      "falseLit": 0.012682850918145036
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.055100221501619195,
+      "err": 1.2772349663063907,
+      "massRatio": 1.0024593671633508,
+      "falseShadow": 0.009384937563018692,
+      "falseLit": 0.013107888001240983
+    },
+    "truthPixels": 0.6597001953125
+  },
+  {
+    "preset": "table",
+    "sweep": "engineBias",
+    "label": "no0.05-b0.1",
+    "file": "table/engineBias__no0.05-b0.1__vis.png",
+    "mass": 6.360925917341253,
+    "area": 6.335027028524941,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.2640380625980694,
+      "err": 2.3293771562935497,
+      "massRatio": 1.0101811480285547,
+      "falseShadow": 0.188198269079465,
+      "falseLit": 0.1809598741148702
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.8991263026665554,
+      "err": 16.710865112713297,
+      "massRatio": 0.12836302285249587,
+      "falseShadow": 0.12644194756554308,
+      "falseLit": 1
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "engineBias",
+    "label": "no0-b0.1",
+    "file": "table/engineBias__no0-b0.1__vis.png",
+    "mass": 6.343359830938983,
+    "area": 6.3191919351869625,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.04677089941166139,
+      "err": 0.37512481896737765,
+      "massRatio": 1.0073914709345588,
+      "falseShadow": 0.017151848937844216,
+      "falseLit": 0.012431156569630213
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.91146212378826,
+      "err": 15.221863207082954,
+      "massRatio": 0.027823154321166412,
+      "falseShadow": 0.02292134831460674,
+      "falseLit": 1
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "engineBias",
+    "label": "no0.05-b0",
+    "file": "table/engineBias__no0.05-b0__vis.png",
+    "mass": 6.372503388701578,
+    "area": 6.344923961861178,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.26502246341842856,
+      "err": 2.3409468653536813,
+      "massRatio": 1.0120197708111527,
+      "falseShadow": 0.18977183320220298,
+      "falseLit": 0.1809598741148702
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.899340795180076,
+      "err": 16.736792335863953,
+      "massRatio": 0.1301146314701522,
+      "falseShadow": 0.12794007490636705,
+      "falseLit": 1
+    },
+    "truthPixels": 0.4403173828125
+  },
+  {
+    "preset": "table",
+    "sweep": "engineBias",
+    "label": "no0-b0",
+    "file": "table/engineBias__no0-b0__vis.png",
+    "mass": 6.354805343280823,
+    "area": 6.332057948524071,
+    "ref": "methods__ourCatcher__vis",
+    "vsRef": {
+      "mae": 0.0467944856322223,
+      "err": 0.3758234257497263,
+      "massRatio": 1.0092091372535035,
+      "falseShadow": 0.018410700236034618,
+      "falseLit": 0.011644374508261212
+    },
+    "truth": "truth__proxy__vis",
+    "vsTruth": {
+      "mae": 0.9111144030818654,
+      "err": 15.238284071637663,
+      "massRatio": 0.028932369431455027,
+      "falseShadow": 0.024868913857677904,
+      "falseLit": 1
     },
     "truthPixels": 0.4403173828125
   }

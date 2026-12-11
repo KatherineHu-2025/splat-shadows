@@ -312,10 +312,10 @@ Truth scored on 44.0% of the frame (truth mask).
 | perFragment-a-md0.5 | 0.0 | 0.0 |  |  |  |  |  |
 | perFragment-b | 4.0 | 2.9 |  |  |  |  |  |
 | perPixel-front-a | 2.8 | 2.8 |  |  |  |  |  |
-| perPixel-front-b | 2.8 | 2.8 |  |  |  |  |  |
 | perPixel-mean-b | 2.9 | 2.8 |  |  |  |  |  |
 | perFragment-checkPlane | 3.9 | 3.9 |  |  |  |  |  |
 | perPixel-checkPlane | 3.9 | 3.9 |  |  |  |  |  |
+| perPixel-front-b | 2.8 | 2.8 |  |  |  |  |  |
 
 ## openFloor / methods
 
@@ -332,10 +332,10 @@ Truth scored on 65.5% of the frame (truth mask).
 | perFragment-a-md0.5 | 3.3 | 1.9 |  |  |  |  |  | 0.749 | 29.90 | 0.15 | 0.3% | 92.0% |
 | perFragment-b | 20.8 | 19.4 |  |  |  |  |  | 0.385 | 28.02 | 0.91 | 29.4% | 44.3% |
 | perPixel-front-a | 23.1 | 23.1 |  |  |  |  |  | 0.184 | 7.24 | 1.02 | 11.3% | 9.8% |
-| perPixel-front-b | 23.3 | 23.3 |  |  |  |  |  | 0.143 | 5.55 | 1.03 | 9.4% | 6.9% |
 | perPixel-mean-b | 19.5 | 19.5 |  |  |  |  |  | 0.858 | 50.89 | 0.86 | 68.6% | 82.7% |
 | perFragment-checkPlane | 22.6 | 22.7 |  |  |  |  |  | 0.025 | 0.91 | 1.00 | 0.6% | 0.7% |
 | perPixel-checkPlane | 22.8 | 22.7 |  |  |  |  |  | 0.023 | 0.83 | 1.00 | 0.8% | 0.8% |
+| perPixel-front-b | 23.3 | 23.3 |  |  |  |  |  | 0.143 | 5.55 | 1.03 | 9.4% | 6.9% |
 
 ## contact / methods
 
@@ -352,10 +352,10 @@ Truth scored on 66.0% of the frame (truth mask).
 | perFragment-a-md0.5 | 14.2 | 12.6 |  |  |  |  |  | 0.293 | 15.11 | 1.10 | 22.6% | 25.4% |
 | perFragment-b | 17.1 | 15.1 |  |  |  |  |  | 0.314 | 19.07 | 1.32 | 43.5% | 27.1% |
 | perPixel-front-a | 13.9 | 14.0 |  |  |  |  |  | 0.197 | 4.66 | 1.08 | 16.0% | 8.0% |
-| perPixel-front-b | 15.0 | 15.0 |  |  |  |  |  | 0.156 | 3.71 | 1.16 | 17.6% | 1.7% |
 | perPixel-mean-b | 17.8 | 17.8 |  |  |  |  |  | 0.819 | 33.93 | 1.38 | 107.7% | 70.1% |
 | perFragment-checkPlane | 12.9 | 12.9 |  |  |  |  |  | 0.027 | 0.56 | 0.99 | 0.6% | 0.9% |
 | perPixel-checkPlane | 12.9 | 12.9 |  |  |  |  |  | 0.025 | 0.52 | 1.00 | 0.7% | 1.2% |
+| perPixel-front-b | 15.0 | 15.0 |  |  |  |  |  | 0.156 | 3.71 | 1.16 | 17.6% | 1.7% |
 
 ## table / methods
 
@@ -372,10 +372,10 @@ Truth scored on 44.0% of the frame (truth mask).
 | perFragment-a-md0.5 | 10.0 | 10.4 |  |  |  |  |  | 0.358 | 9.34 | 0.80 | 17.4% | 34.8% |
 | perFragment-b | 11.8 | 11.4 |  |  |  |  |  | 0.103 | 4.12 | 1.01 | 2.7% | 6.3% |
 | perPixel-front-a | 12.9 | 12.9 |  |  |  |  |  | 0.736 | 21.36 | 1.15 | 80.0% | 64.8% |
-| perPixel-front-b | 14.0 | 14.0 |  |  |  |  |  | 0.412 | 9.62 | 1.32 | 48.2% | 16.7% |
 | perPixel-mean-b | 11.9 | 11.9 |  |  |  |  |  | 0.208 | 3.75 | 1.01 | 13.0% | 12.0% |
 | perFragment-checkPlane | 6.3 | 6.3 |  |  |  |  |  | 0.938 | 15.15 | 0.02 | 2.2% | 100.0% |
 | perPixel-checkPlane | 6.3 | 6.3 |  |  |  |  |  | 0.939 | 15.19 | 0.03 | 2.4% | 100.0% |
+| perPixel-front-b | 14.0 | 14.0 |  |  |  |  |  | 0.412 | 9.62 | 1.32 | 48.2% | 16.7% |
 
 ## overhead / methods
 
@@ -390,10 +390,10 @@ Truth scored on 44.0% of the frame (truth mask).
 | perFragment-a-md0.5 | 0.0 | 0.0 |  |  |  |  |  |
 | perFragment-b | 12.8 | 12.8 |  |  |  |  |  |
 | perPixel-front-a | 13.1 | 13.1 |  |  |  |  |  |
-| perPixel-front-b | 13.1 | 13.1 |  |  |  |  |  |
 | perPixel-mean-b | 13.6 | 13.6 |  |  |  |  |  |
 | perFragment-checkPlane | 0.9 | 0.9 |  |  |  |  |  |
 | perPixel-checkPlane | 0.9 | 0.9 |  |  |  |  |  |
+| perPixel-front-b | 13.1 | 13.1 |  |  |  |  |  |
 
 ## openFloor / depthAlpha
 
@@ -467,10 +467,10 @@ Truth scored on 57.1% of the frame (truth mask).
 | perFragment-a-md0.5 | 2.0 | 1.4 |  |  |  |  |  | 0.768 | 18.26 | 0.16 | 0.4% | 89.1% |
 | perFragment-b | 13.2 | 13.3 |  |  |  |  |  | 0.164 | 6.54 | 1.07 | 14.2% | 6.2% |
 | perPixel-front-a | 12.2 | 12.2 |  |  |  |  |  | 0.061 | 1.40 | 0.98 | 2.2% | 3.8% |
-| perPixel-front-b | 12.5 | 12.5 |  |  |  |  |  | 0.039 | 0.89 | 1.01 | 2.2% | 1.4% |
 | perPixel-mean-b | 14.6 | 14.6 |  |  |  |  |  | 0.389 | 11.88 | 1.18 | 37.3% | 19.3% |
 | perFragment-checkPlane | 12.3 | 12.4 |  |  |  |  |  | 0.029 | 0.66 | 1.00 | 0.9% | 0.6% |
 | perPixel-checkPlane | 12.4 | 12.4 |  |  |  |  |  | 0.024 | 0.54 | 1.00 | 0.9% | 0.7% |
+| perPixel-front-b | 12.5 | 12.5 |  |  |  |  |  | 0.039 | 0.89 | 1.01 | 2.2% | 1.4% |
 
 ## openFloorB / depthAlpha
 
@@ -503,7 +503,6 @@ Truth scored on 65.5% of the frame (truth mask).
 | perGaussian-k9-gh | 19.1 | 11.5 | perGaussian-k9-gh | 0.007 | 0.96 | 0.0% | 4.6% | 0.245 | 29.70 | 0.84 | 5.9% | 55.4% |
 | perFragment-a | 19.7 | 17.4 | perFragment-a | 0.014 | 0.96 | 0.0% | 4.6% | 0.342 | 25.40 | 0.86 | 17.3% | 40.6% |
 | perFragment-b | 20.0 | 18.5 | perFragment-b | 0.015 | 0.96 | 0.0% | 4.4% | 0.382 | 27.03 | 0.87 | 25.7% | 44.3% |
-| perPixel-front-b | 23.3 | 23.3 | perPixel-front-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.142 | 5.55 | 1.03 | 9.4% | 6.9% |
 | perPixel-front-b-tol0.02 | 22.8 | 22.9 | perPixel-front-b | 0.021 | 0.98 | 0.0% | 2.0% | 0.141 | 5.47 | 1.00 | 8.2% | 7.7% |
 | perPixel-front-b-tol0.05 | 22.9 | 22.9 | perPixel-front-b | 0.016 | 0.98 | 0.0% | 1.6% | 0.140 | 5.43 | 1.01 | 8.4% | 7.5% |
 | perPixel-front-b-tol0.1 | 23.1 | 23.1 | perPixel-front-b | 0.008 | 0.99 | 0.0% | 0.8% | 0.138 | 5.34 | 1.02 | 8.6% | 6.9% |
@@ -518,6 +517,7 @@ Truth scored on 65.5% of the frame (truth mask).
 | perFragment-b-tol0.4 | 20.7 | 19.4 | perFragment-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.388 | 28.00 | 0.91 | 29.5% | 44.3% |
 | perFragment-b-tol0.8 | 20.8 | 19.4 | perFragment-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.385 | 28.02 | 0.91 | 29.5% | 44.3% |
 | perPixel-front-b-da0.3 | 15.0 | 15.1 | front-b-da0.3 | 0.057 | 0.94 | 0.0% | 5.5% | 0.661 | 30.19 | 0.66 | 28.2% | 61.8% |
+| perPixel-front-b | 23.3 | 23.3 | perPixel-front-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.142 | 5.55 | 1.03 | 9.4% | 6.9% |
 
 ## openFloorB / firstSurface
 
@@ -531,7 +531,6 @@ Truth scored on 57.1% of the frame (truth mask).
 | perGaussian-k9-gh | 12.1 | 10.5 | perGaussian-k9-gh | 0.023 | 0.87 | 0.0% | 6.7% | 0.185 | 13.30 | 0.98 | 3.1% | 18.2% |
 | perFragment-a | 12.3 | 13.1 | perFragment-a | 0.034 | 0.93 | 0.0% | 1.5% | 0.185 | 6.33 | 1.00 | 11.8% | 5.8% |
 | perFragment-b | 12.1 | 13.1 | perFragment-b | 0.041 | 0.92 | 0.0% | 2.2% | 0.201 | 6.72 | 0.98 | 11.9% | 6.3% |
-| perPixel-front-b | 12.5 | 12.5 | perPixel-front-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.039 | 0.89 | 1.01 | 2.2% | 1.4% |
 | perPixel-front-b-tol0.02 | 12.2 | 12.3 | perPixel-front-b | 0.017 | 0.98 | 0.0% | 1.5% | 0.053 | 1.21 | 0.99 | 2.1% | 2.8% |
 | perPixel-front-b-tol0.05 | 12.3 | 12.4 | perPixel-front-b | 0.008 | 0.99 | 0.0% | 0.7% | 0.046 | 1.04 | 1.00 | 2.2% | 2.0% |
 | perPixel-front-b-tol0.1 | 12.4 | 12.4 | perPixel-front-b | 0.006 | 0.99 | 0.0% | 0.5% | 0.044 | 1.01 | 1.00 | 2.2% | 1.9% |
@@ -546,6 +545,7 @@ Truth scored on 57.1% of the frame (truth mask).
 | perFragment-b-tol0.4 | 12.9 | 13.3 | perFragment-b | 0.011 | 0.98 | 0.0% | 0.4% | 0.177 | 6.17 | 1.04 | 13.8% | 6.2% |
 | perFragment-b-tol0.8 | 13.0 | 13.3 | perFragment-b | 0.005 | 0.99 | 0.0% | 0.1% | 0.173 | 6.32 | 1.05 | 14.2% | 6.2% |
 | perPixel-front-b-da0.3 | 11.1 | 11.1 | front-b-da0.3 | 0.138 | 0.85 | 0.0% | 15.0% | 0.396 | 10.96 | 0.90 | 20.6% | 31.1% |
+| perPixel-front-b | 12.5 | 12.5 | perPixel-front-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.039 | 0.89 | 1.01 | 2.2% | 1.4% |
 
 ## contact / firstSurface
 
@@ -559,7 +559,6 @@ Truth scored on 66.0% of the frame (truth mask).
 | perGaussian-k9-gh | 15.4 | 9.0 | perGaussian-k9-gh | 0.011 | 0.93 | 0.1% | 8.0% | 0.198 | 19.69 | 1.19 | 10.6% | 40.8% |
 | perFragment-a | 15.3 | 13.5 | perFragment-a | 0.021 | 0.94 | 0.2% | 4.5% | 0.282 | 16.59 | 1.18 | 29.6% | 25.4% |
 | perFragment-b | 15.9 | 14.0 | perFragment-b | 0.028 | 0.93 | 0.1% | 7.3% | 0.299 | 17.46 | 1.23 | 35.1% | 27.1% |
-| perPixel-front-b | 15.0 | 15.0 | perPixel-front-b | 0.003 | 1.00 | 0.2% | 0.1% | 0.156 | 3.71 | 1.16 | 17.6% | 1.7% |
 | perPixel-front-b-tol0.02 | 14.4 | 14.5 | perPixel-front-b | 0.033 | 0.96 | 0.0% | 3.2% | 0.149 | 3.53 | 1.12 | 15.3% | 3.1% |
 | perPixel-front-b-tol0.05 | 14.5 | 14.6 | perPixel-front-b | 0.028 | 0.97 | 0.0% | 2.7% | 0.151 | 3.57 | 1.12 | 15.7% | 3.0% |
 | perPixel-front-b-tol0.1 | 14.7 | 14.8 | perPixel-front-b | 0.015 | 0.98 | 0.0% | 1.5% | 0.153 | 3.64 | 1.14 | 16.6% | 2.5% |
@@ -574,6 +573,7 @@ Truth scored on 66.0% of the frame (truth mask).
 | perFragment-b-tol0.4 | 17.0 | 15.1 | perFragment-b | 0.002 | 1.00 | 0.2% | 0.2% | 0.317 | 19.04 | 1.31 | 43.5% | 27.1% |
 | perFragment-b-tol0.8 | 17.1 | 15.1 | perFragment-b | 0.001 | 1.00 | 0.2% | 0.2% | 0.314 | 19.06 | 1.32 | 43.5% | 27.1% |
 | perPixel-front-b-da0.3 | 10.7 | 10.7 | front-b-da0.3 | 0.079 | 0.92 | 0.3% | 7.9% | 0.620 | 17.34 | 0.83 | 36.9% | 54.1% |
+| perPixel-front-b | 15.0 | 15.0 | perPixel-front-b | 0.000 | 1.00 | 0.0% | 0.0% | 0.156 | 3.71 | 1.16 | 17.6% | 1.7% |
 
 ## table / firstSurface
 
@@ -587,7 +587,6 @@ Truth scored on 44.0% of the frame (truth mask).
 | perGaussian-k9-gh | 8.7 | 6.5 | perGaussian-k9-gh | 0.034 | 0.76 | 0.0% | 4.5% | 0.216 | 13.32 | 0.66 | 0.7% | 71.6% |
 | perFragment-a | 9.3 | 9.4 | perFragment-a | 0.058 | 0.83 | 0.0% | 9.9% | 0.392 | 10.45 | 0.70 | 15.7% | 48.7% |
 | perFragment-b | 10.3 | 10.8 | perFragment-b | 0.050 | 0.87 | 0.0% | 5.0% | 0.177 | 3.92 | 0.86 | 1.7% | 14.0% |
-| perPixel-front-b | 11.3 | 11.3 | perPixel-front-b | 0.177 | 0.81 | 0.0% | 19.3% | 0.210 | 3.65 | 0.91 | 7.4% | 16.7% |
 | perPixel-front-b-tol0.02 | 9.4 | 9.5 | perPixel-front-b | 0.157 | 0.83 | 0.0% | 16.2% | 0.254 | 4.35 | 0.82 | 4.7% | 23.7% |
 | perPixel-front-b-tol0.05 | 9.8 | 9.6 | perPixel-front-b | 0.126 | 0.86 | 0.0% | 14.6% | 0.246 | 4.23 | 0.82 | 4.7% | 22.9% |
 | perPixel-front-b-tol0.1 | 10.4 | 10.3 | perPixel-front-b | 0.074 | 0.92 | 0.0% | 8.3% | 0.238 | 4.09 | 0.83 | 4.7% | 22.2% |
@@ -602,3 +601,92 @@ Truth scored on 44.0% of the frame (truth mask).
 | perFragment-b-tol0.4 | 10.9 | 11.4 | perFragment-b | 0.030 | 0.92 | 0.0% | 0.0% | 0.134 | 3.05 | 0.94 | 2.7% | 6.3% |
 | perFragment-b-tol0.8 | 11.5 | 11.4 | perFragment-b | 0.010 | 0.97 | 0.0% | 0.0% | 0.103 | 4.01 | 1.01 | 2.7% | 6.3% |
 | perPixel-front-b-da0.3 | 10.9 | 10.9 | front-b-da0.3 | 0.105 | 0.89 | 0.1% | 11.5% | 0.176 | 2.89 | 0.89 | 3.9% | 15.5% |
+| perPixel-front-b | 11.3 | 11.3 | perPixel-front-b | 0.177 | 0.81 | 0.0% | 19.3% | 0.210 | 3.65 | 0.91 | 7.4% | 16.7% |
+
+## openFloor / depthScale
+
+Truth scored on 65.5% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| perPixel-front-b-ds0.5 | 23.3 | 23.3 | perPixel-front-b | 0.040 | 1.00 | 2.1% | 2.3% | 0.134 | 5.20 | 1.02 | 8.8% | 6.4% |
+| perPixel-front-b-fs-ds0.5 | 23.3 | 23.3 | perPixel-front-b | 0.040 | 1.00 | 2.1% | 2.3% | 0.134 | 5.19 | 1.02 | 8.8% | 6.4% |
+| perPixel-front-b-ds0.25 | 23.2 | 23.2 | perPixel-front-b | 0.067 | 0.99 | 3.4% | 4.1% | 0.117 | 4.48 | 1.02 | 7.4% | 5.5% |
+| perPixel-front-b-fs-ds0.25 | 23.2 | 23.2 | perPixel-front-b | 0.067 | 0.99 | 3.4% | 4.1% | 0.117 | 4.48 | 1.02 | 7.4% | 5.5% |
+
+## openFloorB / depthScale
+
+Truth scored on 57.1% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| perPixel-front-b-ds0.5 | 12.5 | 12.5 | perPixel-front-b | 0.011 | 1.00 | 0.6% | 0.5% | 0.036 | 0.81 | 1.01 | 2.1% | 1.1% |
+| perPixel-front-b-fs-ds0.5 | 12.5 | 12.5 | perPixel-front-b | 0.011 | 1.00 | 0.6% | 0.5% | 0.036 | 0.81 | 1.01 | 2.1% | 1.1% |
+| perPixel-front-b-ds0.25 | 12.4 | 12.4 | perPixel-front-b | 0.015 | 1.00 | 0.6% | 1.0% | 0.033 | 0.76 | 1.01 | 1.7% | 1.2% |
+| perPixel-front-b-fs-ds0.25 | 12.4 | 12.4 | perPixel-front-b | 0.015 | 1.00 | 0.6% | 1.0% | 0.033 | 0.76 | 1.01 | 1.7% | 1.2% |
+
+## contact / depthScale
+
+Truth scored on 66.0% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| perPixel-front-b-ds0.5 | 14.8 | 14.8 | perPixel-front-b | 0.048 | 0.99 | 2.0% | 3.2% | 0.141 | 3.32 | 1.14 | 15.8% | 1.3% |
+| perPixel-front-b-fs-ds0.5 | 14.8 | 14.8 | perPixel-front-b | 0.048 | 0.99 | 2.0% | 3.2% | 0.141 | 3.32 | 1.14 | 15.8% | 1.3% |
+| perPixel-front-b-ds0.25 | 14.4 | 14.4 | perPixel-front-b | 0.076 | 0.96 | 2.3% | 6.0% | 0.116 | 2.65 | 1.11 | 12.7% | 1.1% |
+| perPixel-front-b-fs-ds0.25 | 14.4 | 14.4 | perPixel-front-b | 0.076 | 0.96 | 2.3% | 6.0% | 0.116 | 2.65 | 1.11 | 12.7% | 1.1% |
+
+## table / depthScale
+
+Truth scored on 44.0% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| perPixel-front-b-ds0.5 | 14.0 | 14.0 | perPixel-front-b | 0.019 | 1.00 | 1.3% | 0.8% | 0.413 | 9.69 | 1.32 | 48.8% | 16.7% |
+| perPixel-front-b-fs-ds0.5 | 11.4 | 11.3 | perPixel-front-b | 0.013 | 1.00 | 1.0% | 0.5% | 0.212 | 3.69 | 0.92 | 7.8% | 16.7% |
+| perPixel-front-b-ds0.25 | 14.1 | 14.1 | perPixel-front-b | 0.038 | 1.01 | 2.6% | 1.4% | 0.414 | 9.75 | 1.33 | 49.3% | 16.5% |
+| perPixel-front-b-fs-ds0.25 | 11.4 | 11.4 | perPixel-front-b | 0.024 | 1.01 | 1.7% | 0.8% | 0.210 | 3.67 | 0.92 | 7.7% | 16.5% |
+
+## openFloor / engineBias
+
+Truth scored on 65.5% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| no0.05-b0.1 | 22.1 | 22.1 | ourCatcher | 0.201 | 0.97 | 11.0% | 13.8% | 0.204 | 8.42 | 0.97 | 10.9% | 13.7% |
+| no0-b0.1 | 22.7 | 22.6 | ourCatcher | 0.035 | 1.00 | 0.7% | 1.3% | 0.048 | 1.88 | 1.00 | 0.5% | 1.1% |
+| no0.05-b0 | 22.1 | 22.1 | ourCatcher | 0.201 | 0.97 | 11.0% | 13.8% | 0.204 | 8.42 | 0.97 | 10.9% | 13.7% |
+| no0-b0 | 22.7 | 22.6 | ourCatcher | 0.035 | 1.00 | 0.7% | 1.3% | 0.048 | 1.88 | 1.00 | 0.5% | 1.1% |
+
+## openFloorB / engineBias
+
+Truth scored on 57.1% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| no0.05-b0.1 | 12.9 | 12.8 | ourCatcher | 0.235 | 1.04 | 17.3% | 14.0% | 0.237 | 6.60 | 1.04 | 17.4% | 13.6% |
+| no0-b0.1 | 12.3 | 12.3 | ourCatcher | 0.039 | 0.99 | 0.8% | 1.9% | 0.051 | 1.28 | 1.00 | 0.6% | 1.3% |
+| no0.05-b0 | 12.9 | 12.8 | ourCatcher | 0.235 | 1.04 | 17.3% | 14.0% | 0.237 | 6.60 | 1.04 | 17.4% | 13.6% |
+| no0-b0 | 12.3 | 12.3 | ourCatcher | 0.039 | 0.99 | 0.8% | 1.9% | 0.051 | 1.28 | 1.00 | 0.6% | 1.3% |
+
+## contact / engineBias
+
+Truth scored on 66.0% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| no0.05-b0.1 | 10.7 | 10.6 | ourCatcher | 0.214 | 0.83 | 3.5% | 21.1% | 0.222 | 4.81 | 0.82 | 3.4% | 21.3% |
+| no0-b0.1 | 12.9 | 12.9 | ourCatcher | 0.040 | 1.00 | 1.2% | 1.3% | 0.053 | 1.21 | 1.00 | 0.9% | 1.3% |
+| no0.05-b0 | 10.7 | 10.6 | ourCatcher | 0.216 | 0.83 | 3.6% | 21.1% | 0.224 | 4.89 | 0.83 | 3.6% | 21.3% |
+| no0-b0 | 13.0 | 12.9 | ourCatcher | 0.042 | 1.00 | 1.2% | 1.3% | 0.055 | 1.28 | 1.00 | 0.9% | 1.3% |
+
+## table / engineBias
+
+Truth scored on 44.0% of the frame (truth mask).
+
+| frame | mass | area | ref | MAE | mass ratio | false shadow | false lit | truth MAE | truth err ‰ | truth mass ratio | truth false shadow | truth false lit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| no0.05-b0.1 | 6.4 | 6.3 | ourCatcher | 0.264 | 1.01 | 18.8% | 18.1% | 0.899 | 16.71 | 0.13 | 12.6% | 100.0% |
+| no0-b0.1 | 6.3 | 6.3 | ourCatcher | 0.047 | 1.01 | 1.7% | 1.2% | 0.911 | 15.22 | 0.03 | 2.3% | 100.0% |
+| no0.05-b0 | 6.4 | 6.3 | ourCatcher | 0.265 | 1.01 | 19.0% | 18.1% | 0.899 | 16.74 | 0.13 | 12.8% | 100.0% |
+| no0-b0 | 6.4 | 6.3 | ourCatcher | 0.047 | 1.01 | 1.8% | 1.2% | 0.911 | 15.24 | 0.03 | 2.5% | 100.0% |

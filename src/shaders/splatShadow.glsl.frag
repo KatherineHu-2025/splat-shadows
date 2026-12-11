@@ -40,7 +40,8 @@ uniform float uDepthAlpha;
 uniform mat4 uCamInvViewProj;  // inverse of the main camera's view-projection
 uniform vec3 uCamPos;          // main camera position, world space
 uniform vec3 uCamFwd;          // main camera forward (-Z), world space, unit length
-uniform vec2 uViewport;        // render target size in pixels
+uniform vec2 uViewport;        // main camera's render target size in pixels
+uniform vec2 uDepthViewport;   // splat depth camera's target size (smaller when depthScale < 1)
 uniform float uGroundY;        // catcher plane height (check estimate only)
 // first-surface pass from the light (uSplatPass = 2); uToLight and uLightDepthRange come from the
 // prepended chunks
@@ -50,7 +51,9 @@ uniform float uLightDepthAlpha;
 
 // world-space direction of the camera ray through this pixel
 vec3 pixelRayDir() {
-    vec2 ndc = gl_FragCoord.xy / uViewport * 2.0 - 1.0;
+    // the splat depth camera (uSplatPass = 1) may render at a lower resolution than the main one
+    vec2 size = (uSplatPass > 0.5 && uSplatPass < 1.5) ? uDepthViewport : uViewport;
+    vec2 ndc = gl_FragCoord.xy / size * 2.0 - 1.0;
     vec4 w = uCamInvViewProj * vec4(ndc, 0.0, 1.0);   // any NDC depth gives a point on the ray
     return normalize(w.xyz / w.w - uCamPos);
 }

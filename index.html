@@ -67,6 +67,9 @@
         <label>Front-most threshold τ
             <select id="depthAlpha"><option value="0.02">0.02</option><option value="0.05" selected>0.05</option><option value="0.1">0.1</option><option value="0.3">0.3</option><option value="0.5">0.5</option></select>
         </label>
+        <label>Per-pixel depth pass resolution
+            <select id="depthScale"><option value="1" selected>full</option><option value="0.5">half</option><option value="0.25">quarter</option></select>
+        </label>
         <label><input id="cull" type="checkbox" checked> Skip Gaussians no caster can shadow</label>
         <div class="section">Leak fix</div>
         <label><input id="firstSurface" type="checkbox"> First-surface map from the light</label>

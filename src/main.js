@@ -394,7 +394,9 @@ const state = {
     mode: 'perGaussian', az: 30, el: 55, intensity: 0.6, bias: 0.08, maxDist: 0, groundY: sceneCfg.floorY,
     animate: false, samples: 1, sampleSigma: 1, stencil: 0, pcf: 1, posEstimate: 0, depthMode: 0, depthAlpha: 0.05, cull: 1,
     // first-surface map (leak fix): on/off, tolerance behind the surface (m), light-side alpha threshold
-    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3, visView: false
+    firstSurface: 0, fsTol: 0.2, fsAlpha: 0.3,
+    // per-pixel: splat depth pass resolution as a fraction of the canvas (1, 0.5, 0.25)
+    depthScale: 1, visView: false
 };
 
 const modesEl = document.getElementById('modes');
@@ -446,6 +448,7 @@ document.getElementById('depthAlpha').addEventListener('change', (e) => { state.
 document.getElementById('cull').addEventListener('change', (e) => { state.cull = e.target.checked ? 1 : 0; });
 document.getElementById('firstSurface').addEventListener('change', (e) => { state.firstSurface = e.target.checked ? 1 : 0; });
 document.getElementById('fsAlpha').addEventListener('change', (e) => { state.fsAlpha = parseFloat(e.target.value); });
+document.getElementById('depthScale').addEventListener('change', (e) => { state.depthScale = parseFloat(e.target.value); });
 document.getElementById('vis').addEventListener('change', (e) => setVisView(e.target.checked));
 
 // Presets
@@ -498,6 +501,7 @@ const configName = () => [sceneKey, state.preset, state.mode,
     state.mode === 'perPixel' ? `depth${DEPTH_MODES[state.depthMode]}${state.depthMode ? '' : state.depthAlpha}-pos${POS_ESTIMATES[state.posEstimate]}` : '',
     state.cull ? '' : 'nocull',
     state.firstSurface ? `fs-t${state.fsTol}-a${state.fsAlpha}` : '',
+    state.depthScale !== 1 && (state.mode === 'perPixel' || state.mode === 'truthMask') ? `ds${state.depthScale}` : '',
     `pcf${state.pcf}`, `b${state.bias}`, state.maxDist > 0 ? `md${state.maxDist}` : '', `res${SHADOW_RES}`,
     `gy${state.groundY}`, state.visView ? 'vis' : 'color', `az${state.az}-el${state.el}`].filter(Boolean).join('_');
 document.getElementById('save').addEventListener('click', () => { saveRequested = true; });
@@ -543,6 +547,10 @@ function applyConfig(cfg) {
         state.firstSurface = Number(cfg.firstSurface) ? 1 : 0;
         document.getElementById('firstSurface').checked = !!state.firstSurface;
     }
+    if (cfg.depthScale !== undefined && cfg.depthScale !== null) {
+        state.depthScale = Number(cfg.depthScale);
+        document.getElementById('depthScale').value = String(state.depthScale);
+    }
     if (cfg.fsAlpha !== undefined && cfg.fsAlpha !== null) {
         state.fsAlpha = Number(cfg.fsAlpha);
         document.getElementById('fsAlpha').value = String(state.fsAlpha);
@@ -551,14 +559,18 @@ function applyConfig(cfg) {
         state.cull = Number(cfg.cull) ? 1 : 0;
         document.getElementById('cull').checked = !!state.cull;
     }
+    // engine light's own bias settings (only the engine catcher reads them; used by the
+    // engineBias sweep in scripts/capture.mjs to find why it differs from our catcher)
+    if (cfg.engNormalOffset !== undefined && cfg.engNormalOffset !== null) light.light.normalOffsetBias = Number(cfg.engNormalOffset);
+    if (cfg.engBias !== undefined && cfg.engBias !== null) light.light.shadowBias = Number(cfg.engBias);
     if (cfg.vis !== undefined && cfg.vis !== null) {
         const on = cfg.vis === true || cfg.vis === 1 || cfg.vis === '1' || cfg.vis === 'true';
         document.getElementById('vis').checked = on;
         setVisView(on);
     }
 }
-const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf', pos: 'posEstimate', dm: 'depthMode', da: 'depthAlpha', cull: 'cull', fs: 'firstSurface', fst: 'fsTol', fsa: 'fsAlpha',
-    bias: 'bias', maxd: 'maxDist', gy: 'groundY', az: 'az', el: 'el', int: 'intensity', vis: 'vis' };
+const QUERY_KEYS = { preset: 'preset', mode: 'mode', k: 'samples', sig: 'sampleSigma', stencil: 'stencil', pcf: 'pcf', pos: 'posEstimate', dm: 'depthMode', da: 'depthAlpha', cull: 'cull', fs: 'firstSurface', fst: 'fsTol', fsa: 'fsAlpha', ds: 'depthScale',
+    bias: 'bias', maxd: 'maxDist', gy: 'groundY', az: 'az', el: 'el', int: 'intensity', vis: 'vis', eno: 'engNormalOffset', ebias: 'engBias' };
 const queryConfig = {};
 for (const [q, key] of Object.entries(QUERY_KEYS)) if (query.has(q)) queryConfig[key] = query.get(q);
 
@@ -861,14 +873,20 @@ app.on('update', (dt) => {
     // per-pixel: keep the splat depth target at canvas size, and feed the full-screen pass
     if (depthCam.enabled) syncSplatPassBlend(depthCam, depthMode === 0);
     if (fsCam.enabled) syncSplatPassBlend(fsCam, true);
+    // the depth pass may run below canvas resolution (depthScale); the full-screen pass samples it
+    // with uv = gl_FragCoord / canvas size and upsamples a smaller target depth-aware (screenShadow.glsl.frag)
+    const depthW = Math.max(1, Math.round(device.width * state.depthScale));
+    const depthH = Math.max(1, Math.round(device.height * state.depthScale));
+    splatMat.setParameter('uDepthViewport', [depthW, depthH]);
     const depthRT = depthCam.camera.renderTarget;
-    if (depthRT.width !== device.width || depthRT.height !== device.height) {
-        depthCam.camera.renderTarget = makeSplatDepthTarget(device.width, device.height);
+    if (depthRT.width !== depthW || depthRT.height !== depthH) {
+        depthCam.camera.renderTarget = makeSplatDepthTarget(depthW, depthH);
         depthRT.colorBuffer.destroy();
         depthRT.destroy();
     }
     setShadowParams(screenShadowMat, intensity);
     screenShadowMat.setParameter('uSplatDepth', depthCam.camera.renderTarget.colorBuffer);
+    screenShadowMat.setParameter('uDepthSize', [depthCam.camera.renderTarget.width, depthCam.camera.renderTarget.height]);
     screenShadowMat.setParameter('uCamInvViewProj', camInvViewProj.data);
     screenShadowMat.setParameter('uCamPos', [cp.x, cp.y, cp.z]);
     screenShadowMat.setParameter('uViewport', [device.width, device.height]);
